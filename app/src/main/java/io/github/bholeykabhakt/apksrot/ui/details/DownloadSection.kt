@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.download.DownloadState
 import io.github.bholeykabhakt.apksrot.download.DownloadWorker
+import io.github.bholeykabhakt.apksrot.lookup.LookUpVersionCode
 import io.github.bholeykabhakt.apksrot.notify.Notifications
 import io.github.bholeykabhakt.apksrot.play.PlayApp
 import io.github.bholeykabhakt.apksrot.ui.components.VersionCodeDialog
@@ -62,25 +63,35 @@ fun DownloadSection(
     download: DownloadState,
     knownVersions: Map<String, List<Long>>,
     onDownloadLatest: () -> Unit,
-    onDownloadVersionCode: (Long) -> Unit,
+    onDownloadVersionCode: (versionCode: Long, versionName: String?) -> Unit,
     onCancel: () -> Unit,
 ) {
     val context = LocalContext.current
     var askCode by rememberSaveable { mutableStateOf(false) }
     var pending by rememberSaveable { mutableStateOf<Long?>(null) }
+    var pendingName by rememberSaveable { mutableStateOf<String?>(null) }
+
+    fun download(versionCode: Long, versionName: String?) {
+        if (versionCode == app.versionCode) onDownloadLatest() else onDownloadVersionCode(versionCode, versionName)
+    }
 
     // Ask for notifications once, on the first download; the download runs either way.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        pending?.let { code -> if (code == app.versionCode) onDownloadLatest() else onDownloadVersionCode(code) }
+        pending?.let { code -> download(code, pendingName) }
         pending = null
+        pendingName = null
     }
-    fun start(versionCode: Long) {
+    fun start(versionCode: Long, versionName: String? = null) {
         if (Notifications.canPost(context)) {
-            if (versionCode == app.versionCode) onDownloadLatest() else onDownloadVersionCode(versionCode)
+            download(versionCode, versionName)
         } else {
             pending = versionCode
+            pendingName = versionName
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
+    }
+    val lookUp = rememberLauncherForActivityResult(LookUpVersionCode()) { result ->
+        result?.let { start(it.versionCodes.first(), it.versionName) }
     }
 
     if (!app.isFree) {
@@ -141,6 +152,10 @@ fun DownloadSection(
             onConfirm = { code ->
                 askCode = false
                 start(code)
+            },
+            onLookUp = {
+                askCode = false
+                lookUp.launch(LookUpVersionCode.Request(app.packageName, app.name, versionName = null))
             },
         )
     }

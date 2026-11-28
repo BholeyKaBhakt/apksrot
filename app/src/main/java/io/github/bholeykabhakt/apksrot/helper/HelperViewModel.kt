@@ -98,6 +98,12 @@ class HelperViewModel(
         launch { fetch(latest, versionCode) }
     }
 
+    /** Fetches the first of [versionCodes], all builds of [versionName], that Play serves. */
+    fun downloadVersionCodes(versionCodes: List<Long>, versionName: String) {
+        val latest = app ?: return
+        launch { fetchFirstAvailable(latest, versionCodes, versionName) }
+    }
+
     fun cancel() {
         job?.cancel()
     }

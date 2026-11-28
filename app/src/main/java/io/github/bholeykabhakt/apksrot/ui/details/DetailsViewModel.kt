@@ -60,12 +60,13 @@ class DetailsViewModel(
         container.downloads.start(app, app.versionCode, app.versionName)
     }
 
-    fun downloadVersionCode(versionCode: Long) {
+    /** @param versionName The version [versionCode] builds, when known. */
+    fun downloadVersionCode(versionCode: Long, versionName: String? = null) {
         val app = _state.value.app ?: return
-        val label = if (versionCode == app.versionCode) {
-            app.versionName
-        } else {
-            getApplication<Application>().getString(R.string.version_code_label, versionCode)
+        val label = when {
+            versionCode == app.versionCode -> app.versionName
+            versionName != null -> versionName
+            else -> getApplication<Application>().getString(R.string.version_code_label, versionCode)
         }
         container.downloads.start(app, versionCode, label)
     }

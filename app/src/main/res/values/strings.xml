@@ -40,6 +40,7 @@
     <string name="helper_latest_unsupported">Your patches don\'t list %1$s, so patching may fail.</string>
     <string name="helper_download_version">Download %1$s</string>
     <string name="helper_enter_code">Use a version code</string>
+    <string name="helper_find_code">Find the version code</string>
     <string name="helper_open_website">Find it on the web</string>
     <string name="helper_handing_off">Handing it to Morphe…</string>
     <string name="helper_failed_title">Couldn\'t get the APK</string>
@@ -52,6 +53,7 @@
     <string name="version_code_label">version code %1$d</string>
     <string name="version_code_known">Versions seen on this device</string>
     <string name="version_code_choice">%1$s · %2$d</string>
+    <string name="version_code_look_up">Look it up online</string>
 
     <!-- Home -->
     <string name="home_search">Search</string>
@@ -143,6 +145,30 @@
         <item quantity="one">%d app on Google Play</item>
         <item quantity="other">%d apps on Google Play</item>
     </plurals>
+
+    <!-- Version code lookup -->
+    <string name="lookup_title">Find a version code</string>
+    <string name="lookup_version">Version %1$s</string>
+    <string name="lookup_any_version">Any version</string>
+    <string name="lookup_looking">Looking on %1$s…</string>
+    <string name="lookup_not_found">Couldn\'t find %1$s on APKMirror or APKCube.</string>
+    <string name="lookup_not_found_any">Couldn\'t find this app on APKMirror or APKCube.</string>
+    <string name="lookup_loading">Loading the page…</string>
+    <string name="lookup_checking">Waiting for the site\'s browser check…</string>
+    <string name="lookup_other_site">Open this app\'s page on APKMirror or APKCube to read its version codes.</string>
+    <string name="lookup_no_codes">No version codes on this page. Open one of this app\'s versions.</string>
+    <string name="lookup_other_app">This page is for another app (%1$s).</string>
+    <plurals name="lookup_found">
+        <item quantity="one">%d version code on this page</item>
+        <item quantity="other">%d version codes on this page</item>
+    </plurals>
+    <string name="lookup_pick">Pick one to download it from Google Play.</string>
+    <string name="lookup_picked">Found it. Downloading from Google Play…</string>
+    <string name="lookup_blocked">Only APKMirror, APKCube and search pages open here.</string>
+    <string name="lookup_universal">universal</string>
+    <string name="lookup_bundle">bundle</string>
+    <string name="lookup_apk">APK</string>
+    <string name="action_reload">Reload</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>

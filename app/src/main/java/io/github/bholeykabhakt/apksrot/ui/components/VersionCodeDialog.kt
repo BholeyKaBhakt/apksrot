@@ -7,11 +7,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SuggestionChip
@@ -36,6 +41,7 @@ import io.github.bholeykabhakt.apksrot.util.compareVersions
  * for as one-tap choices.
  *
  * @param knownVersions Codes by version name.
+ * @param onLookUp Opens the version code lookup, when there is one to offer.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -44,6 +50,7 @@ fun VersionCodeDialog(
     knownVersions: Map<String, List<Long>>,
     onDismiss: () -> Unit,
     onConfirm: (Long) -> Unit,
+    onLookUp: (() -> Unit)? = null,
 ) {
     var text by rememberSaveable { mutableStateOf(initial?.toString().orEmpty()) }
     val code = text.toLongOrNull()?.takeIf { it > 0 }
@@ -90,6 +97,14 @@ fun VersionCodeDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { code?.let(onConfirm) }),
                 )
+                if (onLookUp != null) {
+                    Spacer(Modifier.height(4.dp))
+                    TextButton(onClick = onLookUp) {
+                        Icon(Icons.Rounded.TravelExplore, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.version_code_look_up))
+                    }
+                }
             }
         },
         confirmButton = {

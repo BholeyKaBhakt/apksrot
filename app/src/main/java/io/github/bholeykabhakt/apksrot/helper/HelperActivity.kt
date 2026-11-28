@@ -58,6 +58,7 @@ class HelperActivity : ComponentActivity() {
                     onRetry = viewModel::start,
                     onDownloadLatest = viewModel::downloadLatest,
                     onDownloadVersionCode = viewModel::downloadVersionCode,
+                    onDownloadVersionCodes = viewModel::downloadVersionCodes,
                     onOpenWebsite = request.fallbackWebUrl?.let { url -> { openWebsite(viewModel, url) } },
                 )
             }

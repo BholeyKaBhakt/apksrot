@@ -1,5 +1,6 @@
 package io.github.bholeykabhakt.apksrot.helper
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -53,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.download.FetchStep
+import io.github.bholeykabhakt.apksrot.lookup.LookUpVersionCode
 import io.github.bholeykabhakt.apksrot.ui.components.AppIcon
 import io.github.bholeykabhakt.apksrot.ui.components.VersionCodeDialog
 import io.github.bholeykabhakt.apksrot.util.formatSize
@@ -67,6 +70,7 @@ fun HelperScreen(
     onRetry: () -> Unit,
     onDownloadLatest: () -> Unit,
     onDownloadVersionCode: (Long) -> Unit,
+    onDownloadVersionCodes: (versionCodes: List<Long>, versionName: String) -> Unit,
     onOpenWebsite: (() -> Unit)?,
 ) {
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
@@ -105,7 +109,8 @@ fun HelperScreen(
                             HelperState.Loading -> Progress(stringResource(R.string.helper_loading), null)
                             is HelperState.Fetching -> Fetching(current, onCancel)
                             is HelperState.Choose -> Choose(
-                                request, current, knownVersions, onCancel, onDownloadLatest, onDownloadVersionCode, onOpenWebsite,
+                                request, current, knownVersions, onCancel, onDownloadLatest, onDownloadVersionCode,
+                                onDownloadVersionCodes, onOpenWebsite,
                             )
                             is HelperState.Failed -> Failed(current, onCancel, onRetry, onOpenWebsite)
                             is HelperState.Done -> Notice(
@@ -198,10 +203,17 @@ private fun Choose(
     onCancel: () -> Unit,
     onDownloadLatest: () -> Unit,
     onDownloadVersionCode: (Long) -> Unit,
+    onDownloadVersionCodes: (versionCodes: List<Long>, versionName: String) -> Unit,
     onOpenWebsite: (() -> Unit)?,
 ) {
     var askCode by rememberSaveable { mutableStateOf(false) }
     val latest = state.app.versionName
+    val lookUp = rememberLauncherForActivityResult(LookUpVersionCode()) { result ->
+        result?.let { onDownloadVersionCodes(it.versionCodes, it.versionName) }
+    }
+    val findCode = {
+        lookUp.launch(LookUpVersionCode.Request(request.packageName, state.app.name, request.versionName))
+    }
     Column {
         Text(stringResource(R.string.helper_choose_title, latest), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
@@ -221,8 +233,17 @@ private fun Choose(
             Notice(Icons.Rounded.WarningAmber, MaterialTheme.colorScheme.error, stringResource(R.string.helper_latest_unsupported, latest))
         }
         Spacer(Modifier.height(20.dp))
-        Button(onClick = onDownloadLatest, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.helper_download_version, latest))
+        // Whichever is likelier to give a version the patches support goes first
+        if (state.latestIsCompatible) {
+            Button(onClick = onDownloadLatest, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.helper_download_version, latest))
+            }
+            OutlinedButton(onClick = findCode, modifier = Modifier.fillMaxWidth()) { FindCodeLabel() }
+        } else {
+            Button(onClick = findCode, modifier = Modifier.fillMaxWidth()) { FindCodeLabel() }
+            OutlinedButton(onClick = onDownloadLatest, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.helper_download_version, latest))
+            }
         }
         OutlinedButton(onClick = { askCode = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.helper_enter_code))
@@ -243,8 +264,19 @@ private fun Choose(
                 askCode = false
                 onDownloadVersionCode(code)
             },
+            onLookUp = {
+                askCode = false
+                findCode()
+            },
         )
     }
+}
+
+@Composable
+private fun FindCodeLabel() {
+    Icon(Icons.Rounded.TravelExplore, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(8.dp))
+    Text(stringResource(R.string.helper_find_code))
 }
 
 @Composable

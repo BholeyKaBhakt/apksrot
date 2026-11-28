@@ -17,7 +17,8 @@ their updates. ApkSrot tracks apps by package name and never installs anything.
 Trust ApkSrot under **Settings → APK download helper**, then pick **Use a helper app** when
 Morphe asks for the APK. Google Play serves older versions only by version code, so ApkSrot uses
 codes the patches declare, then codes it has seen on this device (installed apps, earlier lookups
-and downloads). Without one, it offers Google Play's current version or a code you enter.
+and downloads). Without one, it finds the code on APKMirror or APKCube in a built-in browser and
+fetches that version from Google Play.
 
 ## License
 

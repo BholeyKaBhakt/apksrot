@@ -50,6 +50,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Reads version codes off download sites; keeps its page across rotation. -->
+        <activity
+            android:name=".lookup.LookupActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Downloads run as WorkManager jobs promoted to a foreground data-sync service. -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

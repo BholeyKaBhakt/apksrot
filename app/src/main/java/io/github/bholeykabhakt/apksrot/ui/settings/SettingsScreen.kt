@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -151,7 +152,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
 private fun intervalLabel(hours: Int): String = when (hours) {
     0 -> stringResource(R.string.settings_interval_off)
     24 -> stringResource(R.string.settings_interval_daily)
-    else -> stringResource(R.string.settings_interval_hours, hours)
+    else -> pluralStringResource(R.plurals.settings_interval_hours, hours, hours)
 }
 
 @Composable

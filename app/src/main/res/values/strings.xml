@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">ApkSrot</string>
     <string name="app_title" translatable="false">Apkस्रोत</string>
 
@@ -17,7 +17,7 @@
     <string name="error_timeout">The connection timed out.</string>
     <string name="error_network">A network error interrupted the request.</string>
     <string name="error_unreadable_apk">The downloaded APK can\'t be read.</string>
-    <string name="error_wrong_apk">Google Play sent %1$s version code %2$d instead of %3$s version code %4$d.</string>
+    <string name="error_wrong_apk" tools:ignore="PluralsCandidate">Google Play sent %1$s version code %2$d instead of %3$s version code %4$d.</string>
     <string name="error_download_failed">The download failed. Try again.</string>
     <string name="error_version_unavailable">Google Play doesn\'t serve version code %1$d of this app.</string>
     <string name="error_split_not_allowed">These patches need a single APK, but Google Play serves this app only as split APKs.</string>
@@ -88,7 +88,10 @@
     <string name="settings_update_interval">Check for new versions</string>
     <string name="settings_interval_off">Off</string>
     <string name="settings_interval_daily">Once a day</string>
-    <string name="settings_interval_hours">Every %1$d hours</string>
+    <plurals name="settings_interval_hours">
+        <item quantity="one">Every hour</item>
+        <item quantity="other">Every %1$d hours</item>
+    </plurals>
     <string name="settings_check_now">Check now</string>
     <string name="settings_check_now_body">Looks for new versions of your tracked apps right away</string>
     <string name="settings_checking">Checking for new versions…</string>
@@ -121,7 +124,6 @@
     <!-- Downloads -->
     <string name="download_version">Download %1$s</string>
     <string name="download_other_version">Older version</string>
-    <string name="download_waiting">Waiting to start…</string>
     <string name="download_saved">Saved to %1$s</string>
     <string name="download_failed">Download of %1$s failed: %2$s</string>
     <string name="download_notification_title">%1$s %2$s</string>
@@ -155,9 +157,9 @@
     <string name="lookup_not_found">Couldn\'t find %1$s on APKMirror or APKCube.</string>
     <string name="lookup_not_found_any">Couldn\'t find this app on APKMirror or APKCube.</string>
     <string name="lookup_loading">Loading the page…</string>
+    <string name="lookup_failed">The page didn\'t load. Check your connection, then reload.</string>
     <string name="lookup_checking">Waiting for the site\'s browser check…</string>
     <string name="lookup_other_site">Open this app\'s page on APKMirror or APKCube to read its version codes.</string>
-    <string name="lookup_failed">The page didn\'t load. Check your connection, then reload.</string>
     <string name="lookup_no_codes">No version codes on this page. Open one of this app\'s versions.</string>
     <string name="lookup_other_app">This page is for another app (%1$s).</string>
     <plurals name="lookup_found">

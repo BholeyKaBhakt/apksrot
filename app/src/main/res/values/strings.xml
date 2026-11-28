@@ -64,6 +64,7 @@
     <string name="home_chip_update">Update available</string>
     <string name="home_chip_not_on_play">Not on Google Play</string>
     <string name="home_checked">Checked %1$s</string>
+    <string name="home_checked_just_now">Checked just now</string>
     <string name="home_notifications_off">Allow notifications to hear about new versions.</string>
     <string name="action_allow">Allow</string>
 

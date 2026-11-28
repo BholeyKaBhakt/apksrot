@@ -139,10 +139,7 @@ fun HomeScreen(
                     if (state.lastChecked > 0) {
                         item(key = "checked") {
                             Text(
-                                stringResource(
-                                    R.string.home_checked,
-                                    DateUtils.getRelativeTimeSpanString(state.lastChecked).toString().lowercase(),
-                                ),
+                                checkedLabel(state.lastChecked),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = 4.dp),
@@ -267,6 +264,15 @@ private fun Context.openNotificationSettings() {
         )
     }
 }
+
+/** "Checked just now", or how long ago in Android's words ("Checked 5 minutes ago"). */
+@Composable
+private fun checkedLabel(checkedAt: Long): String =
+    if (System.currentTimeMillis() - checkedAt < DateUtils.MINUTE_IN_MILLIS) {
+        stringResource(R.string.home_checked_just_now)
+    } else {
+        stringResource(R.string.home_checked, DateUtils.getRelativeTimeSpanString(checkedAt).toString().lowercase())
+    }
 
 @Composable
 private fun EmptyState(onChooseApps: () -> Unit, onSearch: () -> Unit) {

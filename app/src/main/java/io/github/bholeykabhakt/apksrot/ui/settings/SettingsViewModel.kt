@@ -7,23 +7,39 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.bholeykabhakt.apksrot.container
+import io.github.bholeykabhakt.apksrot.updates.UpdateChecks
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
     /** The picked folder's name, or null for the default `Download/ApkSrot`. */
     val folderName: String? = null,
+    val updateIntervalHours: Int = UpdateChecks.DEFAULT_INTERVAL_HOURS,
 )
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
     private val container = application.container
 
-    val state: StateFlow<SettingsUiState> = container.settings.downloadFolder
-        .map { folder -> SettingsUiState(folderName = folder?.let(::folderName)) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    val state: StateFlow<SettingsUiState> = combine(
+        container.settings.downloadFolder,
+        container.settings.updateIntervalHours,
+    ) { folder, hours ->
+        SettingsUiState(folderName = folder?.let(::folderName), updateIntervalHours = hours)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    fun setUpdateInterval(hours: Int) {
+        viewModelScope.launch {
+            container.settings.setUpdateIntervalHours(hours)
+            UpdateChecks.schedule(getApplication(), hours, replace = true)
+        }
+    }
+
+    fun checkNow() {
+        UpdateChecks.checkNow(getApplication())
+    }
 
     fun setFolder(uri: Uri) {
         val resolver = getApplication<Application>().contentResolver

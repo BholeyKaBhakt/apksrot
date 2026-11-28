@@ -28,6 +28,7 @@ data class HomeUiState(
     val loaded: Boolean = false,
     val items: List<HomeItem> = emptyList(),
     val refreshing: Boolean = false,
+    val checksEnabled: Boolean = false,
 )
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
@@ -42,11 +43,13 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         container.trackedApps.apps,
         installed,
         refreshing,
-    ) { tracked, installedApps, busy ->
+        container.settings.updateIntervalHours,
+    ) { tracked, installedApps, busy, interval ->
         HomeUiState(
             loaded = true,
             items = tracked.map { HomeItem(it, installedApps[it.packageName]) },
             refreshing = busy,
+            checksEnabled = interval > 0,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

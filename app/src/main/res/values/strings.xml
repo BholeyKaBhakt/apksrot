@@ -58,6 +58,8 @@
     <string name="home_not_checked">Not checked yet</string>
     <string name="home_chip_update">Update available</string>
     <string name="home_chip_not_on_play">Not on Google Play</string>
+    <string name="home_notifications_off">Allow notifications to hear about new versions.</string>
+    <string name="action_allow">Allow</string>
 
     <!-- Choose apps -->
     <string name="choose_title">Choose apps</string>
@@ -75,6 +77,14 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="settings_updates">New versions</string>
+    <string name="settings_update_interval">Check for new versions</string>
+    <string name="settings_interval_off">Off</string>
+    <string name="settings_interval_daily">Once a day</string>
+    <string name="settings_interval_hours">Every %1$d hours</string>
+    <string name="settings_check_now">Check now</string>
+    <string name="settings_check_now_body">Looks for new versions of your tracked apps right away</string>
+    <string name="settings_checking">Checking for new versions…</string>
     <string name="settings_downloads">Downloads</string>
     <string name="settings_download_folder">Download folder</string>
     <string name="settings_default_folder">Use the default folder</string>
@@ -110,6 +120,10 @@
     <string name="download_failed_title">Couldn\'t download %1$s</string>
     <string name="channel_downloads">Downloads in progress</string>
     <string name="channel_download_results">Finished downloads</string>
+    <string name="channel_updates">New versions</string>
+    <string name="update_title">%1$s %2$s is on Google Play</string>
+    <string name="update_installed">You have %1$s installed.</string>
+    <string name="update_open_details">Tap to see what\'s new.</string>
     <string name="action_share">Share</string>
 
     <!-- Common actions -->

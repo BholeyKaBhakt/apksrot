@@ -18,6 +18,7 @@ import io.github.bholeykabhakt.apksrot.R
 object Notifications {
     const val CHANNEL_DOWNLOADS = "downloads"
     const val CHANNEL_RESULTS = "download_results"
+    const val CHANNEL_UPDATES = "updates"
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -31,6 +32,11 @@ object Notifications {
                 NotificationChannel(
                     CHANNEL_RESULTS,
                     context.getString(R.string.channel_download_results),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+                NotificationChannel(
+                    CHANNEL_UPDATES,
+                    context.getString(R.string.channel_updates),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
@@ -69,8 +75,9 @@ object Notifications {
         .setContentIntent(openAppIntent(context))
         .build()
 
-    fun post(context: Context, id: Int, channel: String, title: String, text: String, intent: PendingIntent? = null) {
-        if (!canPost(context)) return
+    /** Posts a notification; returns false when notifications are blocked and nothing was shown. */
+    fun post(context: Context, id: Int, channel: String, title: String, text: String, intent: PendingIntent? = null): Boolean {
+        if (!canPost(context)) return false
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_apksrot)
             .setContentTitle(title)
@@ -81,5 +88,6 @@ object Notifications {
             .build()
         @Suppress("MissingPermission")
         NotificationManagerCompat.from(context).notify(id, notification)
+        return true
     }
 }

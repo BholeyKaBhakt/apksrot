@@ -1,5 +1,11 @@
 package io.github.bholeykabhakt.apksrot.ui.home
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.NewReleases
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -37,18 +44,22 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +68,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bholeykabhakt.apksrot.R
+import io.github.bholeykabhakt.apksrot.notify.Notifications
 import io.github.bholeykabhakt.apksrot.ui.components.AppIcon
 import io.github.bholeykabhakt.apksrot.ui.components.InstalledAppIcon
 
@@ -70,11 +82,19 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var canNotify by remember { mutableStateOf(Notifications.canPost(context)) }
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        canNotify = granted
+        // Once denied for good, Android won't ask again; its settings page is the only way back.
+        if (!granted) context.openNotificationSettings()
+    }
     val snackbar = remember { SnackbarHostState() }
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     LaunchedEffect(Unit) { viewModel.messages.collect { snackbar.showSnackbar(it) } }
     LifecycleResumeEffect(Unit) {
         viewModel.onResume()
+        canNotify = Notifications.canPost(context)
         onPauseOrDispose {}
     }
 
@@ -114,6 +134,11 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                    if (state.checksEnabled && !canNotify) {
+                        item(key = "notifications") {
+                            NotificationsBanner { askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                        }
+                    }
                     items(state.items, key = { it.app.packageName }) { item ->
                         AppCard(item) { onOpenApp(item.app.packageName) }
                     }
@@ -189,6 +214,36 @@ private fun StatusChip(text: String, icon: ImageVector, container: Color, conten
             Spacer(Modifier.width(4.dp))
             Text(text, style = MaterialTheme.typography.labelMedium)
         }
+    }
+}
+
+@Composable
+private fun NotificationsBanner(onAllow: () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.NotificationsOff, contentDescription = null)
+            Spacer(Modifier.width(12.dp))
+            Text(
+                stringResource(R.string.home_notifications_off),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = onAllow) { Text(stringResource(R.string.action_allow)) }
+        }
+    }
+}
+
+private fun Context.openNotificationSettings() {
+    runCatching {
+        startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        )
     }
 }
 

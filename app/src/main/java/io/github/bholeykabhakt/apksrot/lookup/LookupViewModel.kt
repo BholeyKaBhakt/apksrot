@@ -22,6 +22,7 @@ import kotlinx.serialization.json.Json
  * @property currentUrl The page on screen.
  * @property page What the page on screen lists, null until it has been read.
  * @property checking Whether the page on screen is the site's browser check.
+ * @property failed Whether the page on screen couldn't load at all, as when offline.
  * @property searching Where the automatic lookup is looking, null once it has stopped.
  * @property notFound Whether the automatic lookup stopped without finding the version.
  * @property picking Whether the lookup found the version and is about to hand it back.
@@ -33,6 +34,7 @@ data class LookupState(
     val progress: Float = 0f,
     val page: PageBuilds? = null,
     val checking: Boolean = false,
+    val failed: Boolean = false,
     val searching: String? = null,
     val notFound: Boolean = false,
     val picking: Boolean = false,
@@ -75,8 +77,11 @@ class LookupViewModel(
     }
 
     fun onPageStarted(url: String) = _state.update {
-        it.copy(currentUrl = url, loading = true, page = null, checking = false)
+        it.copy(currentUrl = url, loading = true, page = null, checking = false, failed = false)
     }
+
+    /** The page on screen couldn't load, so the browser shows its own error page instead. */
+    fun onPageFailed(url: String) = _state.update { if (it.currentUrl == url) it.copy(failed = true) else it }
 
     /** The site moved to [url] without loading a new page, as single-page sites do. */
     fun onUrlChanged(url: String) = _state.update {
@@ -91,8 +96,13 @@ class LookupViewModel(
         else it.copy(currentUrl = url, loading = false, page = null, checking = false)
     }
 
-    /** The user followed a link: the lookup stops steering and leaves the browsing to them. */
-    fun onUserNavigation() {
+    /**
+     * The user followed a link to [url]: the lookup stops steering and leaves the browsing to
+     * them. Passing the site's browser check, or reloading the page, doesn't count.
+     */
+    fun onUserNavigation(url: String? = null) {
+        val current = _state.value
+        if (current.checking || (url != null && samePage(url, current.currentUrl))) return
         steering = false
         _state.update { it.copy(searching = null, notFound = false, picking = false) }
     }
@@ -114,8 +124,9 @@ class LookupViewModel(
             val checking = CHALLENGE_MARKERS.any { it in html }
             _state.update { it.copy(page = page, checking = checking) }
             when {
-                // The user took over, or the site's check or an empty read has nothing to go on
-                !steering || checking || html.isEmpty() -> Unit
+                // The user took over, or the site's check, an error page or an empty read has
+                // nothing to go on
+                !steering || checking || _state.value.failed || html.isEmpty() -> Unit
                 // Found, even on a page that filled in after it loaded
                 route.settles(url, page) -> if (!foundHandled) {
                     foundHandled = true
@@ -179,6 +190,10 @@ class LookupViewModel(
          * Normal pages load Cloudflare's challenge-platform script too, so that can't tell.
          */
         val CHALLENGE_MARKERS = listOf("_cf_chl_opt")
+
+        /** Whether [a] and [b] are the same page, whatever their queries say. */
+        fun samePage(a: String, b: String?): Boolean =
+            b != null && a.substringBefore('?').trimEnd('/') == b.substringBefore('?').trimEnd('/')
 
         fun sourceOf(url: String): String =
             CodeSite.of(url)?.label ?: CodeSite.hostOf(url)?.removePrefix("www.").orEmpty()

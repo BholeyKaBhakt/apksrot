@@ -157,6 +157,7 @@
     <string name="lookup_loading">Loading the page…</string>
     <string name="lookup_checking">Waiting for the site\'s browser check…</string>
     <string name="lookup_other_site">Open this app\'s page on APKMirror or APKCube to read its version codes.</string>
+    <string name="lookup_failed">The page didn\'t load. Check your connection, then reload.</string>
     <string name="lookup_no_codes">No version codes on this page. Open one of this app\'s versions.</string>
     <string name="lookup_other_app">This page is for another app (%1$s).</string>
     <plurals name="lookup_found">

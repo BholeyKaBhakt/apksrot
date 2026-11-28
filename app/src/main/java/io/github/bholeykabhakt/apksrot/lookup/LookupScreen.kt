@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.os.Message
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -31,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SearchOff
@@ -179,13 +181,17 @@ private fun SitePage(
                         if (!request.isForMainFrame) return false
                         val allowed = viewModel.isAllowedPage(url.toString())
                         if (request.hasGesture()) {
-                            if (allowed) viewModel.onUserNavigation()
+                            if (allowed) viewModel.onUserNavigation(url.toString())
                             else Toast.makeText(context, blocked, Toast.LENGTH_SHORT).show()
                         }
                         return !allowed
                     }
 
                     override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) = viewModel.onPageStarted(url)
+
+                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                        if (request.isForMainFrame) viewModel.onPageFailed(request.url.toString())
+                    }
 
                     override fun onPageFinished(view: WebView, url: String) {
                         viewModel.onPageFinished(url)
@@ -240,6 +246,11 @@ private fun ResultPanel(
             }
             val searching = state.searching
             when {
+                state.failed -> Status(
+                    stringResource(R.string.lookup_failed),
+                    icon = Icons.Rounded.CloudOff,
+                    tint = MaterialTheme.colorScheme.error,
+                )
                 state.checking -> Status(stringResource(R.string.lookup_checking), working = true)
                 searching != null && builds.isEmpty() ->
                     Status(stringResource(R.string.lookup_looking, searching), working = true)

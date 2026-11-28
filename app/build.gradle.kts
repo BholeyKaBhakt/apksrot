@@ -12,10 +12,29 @@ java {
     }
 }
 
-// Release signing is read from keystore.properties when it exists, so a fresh clone still
-// builds a release APK (signed with the debug key) without any secrets.
-val keystoreProperties = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
-    Properties().apply { file.inputStream().use(::load) }
+/**
+ * Release signing: APKSROT_KEYSTORE* environment variables (CI secrets), else keystore.properties
+ * (local builds). With neither, a release build is signed with the debug key, so a fresh clone
+ * still builds without any secrets.
+ */
+data class ReleaseKey(val storeFile: String, val storePassword: String, val keyAlias: String, val keyPassword: String)
+
+val releaseKey: ReleaseKey? = System.getenv("APKSROT_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { store ->
+    val password = System.getenv("APKSROT_KEYSTORE_PASSWORD").orEmpty()
+    ReleaseKey(
+        storeFile = store,
+        storePassword = password,
+        keyAlias = System.getenv("APKSROT_KEY_ALIAS") ?: "apksrot",
+        keyPassword = System.getenv("APKSROT_KEY_PASSWORD") ?: password,
+    )
+} ?: rootProject.file("keystore.properties").takeIf { it.exists() }?.let { file ->
+    val properties = Properties().apply { file.inputStream().use(::load) }
+    ReleaseKey(
+        storeFile = properties.getProperty("storeFile"),
+        storePassword = properties.getProperty("storePassword"),
+        keyAlias = properties.getProperty("keyAlias"),
+        keyPassword = properties.getProperty("keyPassword"),
+    )
 }
 
 android {
@@ -39,12 +58,12 @@ android {
     }
 
     signingConfigs {
-        if (keystoreProperties != null) {
+        if (releaseKey != null) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(releaseKey.storeFile)
+                storePassword = releaseKey.storePassword
+                keyAlias = releaseKey.keyAlias
+                keyPassword = releaseKey.keyPassword
             }
         }
     }

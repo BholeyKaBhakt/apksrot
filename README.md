@@ -61,17 +61,20 @@ Requires JDK 21 and the Android SDK.
 ```sh
 ./gradlew assembleDebug        # app/build/outputs/apk/debug
 ./gradlew testDebugUnitTest
-./gradlew assembleRelease      # signed with keystore.properties if present, else the debug key
+./gradlew assembleRelease      # signing: see below
 ```
 
-For release signing, create `keystore.properties` in the project root (it is git-ignored):
+Release builds are signed with the key from these environment variables, else from a
+`keystore.properties` file in the project root (git-ignored), else with the debug key:
 
-```properties
-storeFile=release.keystore
-storePassword=…
-keyAlias=…
-keyPassword=…
-```
+| Variable | `keystore.properties` key |
+| --- | --- |
+| `APKSROT_KEYSTORE` (path to the keystore) | `storeFile` |
+| `APKSROT_KEYSTORE_PASSWORD` | `storePassword` |
+| `APKSROT_KEY_ALIAS` (default `apksrot`) | `keyAlias` |
+| `APKSROT_KEY_PASSWORD` (default: the keystore password) | `keyPassword` |
+
+In CI, store the keystore as a base64 secret and decode it to a file before building.
 
 ## License
 

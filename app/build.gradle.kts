@@ -13,6 +13,20 @@ java {
 }
 
 /**
+ * The version comes from the release tag, passed as APKSROT_VERSION (`v1.2.3` or `1.2.3`, with an
+ * optional `-suffix` for pre-releases); local builds are `0.0.0-dev`. The version code packs
+ * MAJOR.MINOR.PATCH as `MAJOR * 1_000_000 + MINOR * 1_000 + PATCH`, so later tags always
+ * install over earlier ones.
+ */
+val appVersionName: String = System.getenv("APKSROT_VERSION")?.removePrefix("v")?.takeIf { it.isNotBlank() } ?: "0.0.0-dev"
+val appVersionCode: Int = run {
+    val (major, minor, patch) = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(appVersionName)?.destructured
+        ?: error("APKSROT_VERSION must start with MAJOR.MINOR.PATCH, got $appVersionName")
+    require(minor.toInt() < 1_000 && patch.toInt() < 1_000) { "MINOR and PATCH must stay below 1000" }
+    (major.toInt() * 1_000_000 + minor.toInt() * 1_000 + patch.toInt()).coerceAtLeast(1)
+}
+
+/**
  * Release signing: APKSROT_KEYSTORE* environment variables (CI secrets), else keystore.properties
  * (local builds). With neither, a release build is signed with the debug key, so a fresh clone
  * still builds without any secrets.
@@ -53,8 +67,8 @@ android {
         targetSdk {
             version = release(37)
         }
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {

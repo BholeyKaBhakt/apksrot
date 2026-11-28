@@ -76,6 +76,23 @@ Release builds are signed with the key from these environment variables, else fr
 
 In CI, store the keystore as a base64 secret and decode it to a file before building.
 
+## Releasing
+
+Push a tag; CI does the rest:
+
+```sh
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+The release workflow tests and builds the app, signs it with the release key, refuses to
+publish a debug-signed build, attests its provenance and publishes `ApkSrot-0.2.0.apk` with its
+SHA-256 and notes grouped from the conventional commits since the previous tag. A tag with a
+suffix (`v0.2.0-beta.1`) becomes a pre-release.
+
+The version name comes from the tag and the version code is `MAJOR * 1000000 + MINOR * 1000 +
+PATCH`. The workflow needs two repository secrets: `APKSROT_KEYSTORE_BASE64` (the keystore,
+base64-encoded) and `APKSROT_KEYSTORE_PASSWORD`.
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).

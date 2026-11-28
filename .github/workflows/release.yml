@@ -76,4 +76,4 @@ jobs:
           flags=()
           if [[ "$TAG" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$TAG" "$APK" "$APK.sha256" \
-            --title "Apkस्रोत ${TAG#v}" --notes-file notes.md "${flags[@]}"
+            --title "v${TAG#v}" --notes-file notes.md "${flags[@]}"

@@ -62,6 +62,7 @@ import io.github.bholeykabhakt.apksrot.util.formatSize
 fun HelperScreen(
     request: MorpheRequest,
     state: HelperState,
+    knownVersions: Map<String, List<Long>>,
     onCancel: () -> Unit,
     onRetry: () -> Unit,
     onDownloadLatest: () -> Unit,
@@ -104,7 +105,7 @@ fun HelperScreen(
                             HelperState.Loading -> Progress(stringResource(R.string.helper_loading), null)
                             is HelperState.Fetching -> Fetching(current, onCancel)
                             is HelperState.Choose -> Choose(
-                                request, current, onCancel, onDownloadLatest, onDownloadVersionCode, onOpenWebsite,
+                                request, current, knownVersions, onCancel, onDownloadLatest, onDownloadVersionCode, onOpenWebsite,
                             )
                             is HelperState.Failed -> Failed(current, onCancel, onRetry, onOpenWebsite)
                             is HelperState.Done -> Notice(
@@ -193,6 +194,7 @@ private fun Progress(label: String, fraction: Float?) {
 private fun Choose(
     request: MorpheRequest,
     state: HelperState.Choose,
+    knownVersions: Map<String, List<Long>>,
     onCancel: () -> Unit,
     onDownloadLatest: () -> Unit,
     onDownloadVersionCode: (Long) -> Unit,
@@ -235,6 +237,7 @@ private fun Choose(
     if (askCode) {
         VersionCodeDialog(
             initial = request.versionCodes.firstOrNull(),
+            knownVersions = knownVersions,
             onDismiss = { askCode = false },
             onConfirm = { code ->
                 askCode = false

@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.bholeykabhakt.apksrot.data.InstalledApps
 import io.github.bholeykabhakt.apksrot.data.Settings
 import io.github.bholeykabhakt.apksrot.data.TrackedApps
+import io.github.bholeykabhakt.apksrot.data.VersionCodes
 import io.github.bholeykabhakt.apksrot.download.ApkDownloader
 import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.download.DownloadSaver
@@ -19,9 +20,11 @@ class AppContainer(context: Context) {
         .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    val play = PlayRepository(context, httpClient)
+    val versionCodes = VersionCodes(context)
 
-    val fetcher = ApkFetcher(context, play, ApkDownloader(httpClient))
+    val play = PlayRepository(context, httpClient, versionCodes)
+
+    val fetcher = ApkFetcher(context, play, ApkDownloader(httpClient), versionCodes)
 
     val installedApps = InstalledApps(context)
 

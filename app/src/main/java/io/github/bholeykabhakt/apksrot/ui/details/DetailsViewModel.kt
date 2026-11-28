@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 data class DetailsUiState(
     val app: PlayApp? = null,
     val installed: InstalledApp? = null,
+    /** Codes seen for this app, by version name. */
+    val knownVersions: Map<String, List<Long>> = emptyMap(),
     val loading: Boolean = true,
     val error: String? = null,
 )
@@ -77,7 +79,11 @@ class DetailsViewModel(
         viewModelScope.launch {
             try {
                 val app = container.play.details(packageName)
-                _state.update { it.copy(app = app, loading = false) }
+                container.installedApps.get(packageName)?.let {
+                    container.versionCodes.record(it.packageName, it.versionName, it.versionCode)
+                }
+                val known = container.versionCodes.of(packageName)
+                _state.update { it.copy(app = app, loading = false, knownVersions = known) }
                 // Keep a tracked app's snapshot current while we have fresh details anyway.
                 container.trackedApps.updateFromPlay(listOf(app), setOf(packageName))
             } catch (exception: Exception) {

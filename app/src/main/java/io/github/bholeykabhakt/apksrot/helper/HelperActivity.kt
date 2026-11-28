@@ -46,12 +46,14 @@ class HelperActivity : ComponentActivity() {
         setContent {
             ApkSrotTheme {
                 val state by viewModel.state.collectAsStateWithLifecycle()
+                val knownVersions by viewModel.knownVersions.collectAsStateWithLifecycle()
                 LaunchedEffect(state) {
                     (state as? HelperState.Done)?.let { deliver(it.apk) }
                 }
                 HelperScreen(
                     request = request,
                     state = state,
+                    knownVersions = knownVersions,
                     onCancel = { cancel(viewModel) },
                     onRetry = viewModel::start,
                     onDownloadLatest = viewModel::downloadLatest,

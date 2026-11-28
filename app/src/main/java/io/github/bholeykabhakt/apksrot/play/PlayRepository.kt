@@ -9,6 +9,7 @@ import com.aurora.gplayapi.device.DeviceRegistry
 import com.aurora.gplayapi.engine.OkHttpEngine
 import com.aurora.gplayapi.model.AppFile
 import com.aurora.gplayapi.web.WebPlayClient
+import io.github.bholeykabhakt.apksrot.data.VersionCodes
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +26,7 @@ import okhttp3.OkHttpClient
 class PlayRepository(
     private val context: Context,
     httpClient: OkHttpClient,
+    private val versionCodes: VersionCodes,
 ) {
     private val engine = OkHttpEngine(httpClient)
     private val sessions = StoredPlaySessions(
@@ -49,14 +51,19 @@ class PlayRepository(
 
     suspend fun details(packageName: String): PlayApp = withSession {
         client.apps.details(packageName).toPlayApp()
-    }
+    }.also { remember(listOf(it)) }
 
     /** Details for several apps at once; apps Play doesn't know are left out. */
     suspend fun details(packageNames: List<String>): List<PlayApp> {
         if (packageNames.isEmpty()) return emptyList()
         return withSession {
             client.apps.details(packageNames).map { it.toPlayApp() }
-        }
+        }.also { remember(it) }
+    }
+
+    /** Play keeps no version history, so every current version seen is noted for later. */
+    private suspend fun remember(apps: List<PlayApp>) {
+        versionCodes.recordAll(apps.map { Triple(it.packageName, it.versionName, it.versionCode) })
     }
 
     suspend fun search(query: String): List<PlayApp> = withContext(Dispatchers.IO) {

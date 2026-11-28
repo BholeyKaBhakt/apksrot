@@ -59,6 +59,7 @@ import io.github.bholeykabhakt.apksrot.util.formatSize
 fun DownloadSection(
     app: PlayApp,
     download: DownloadState,
+    knownVersions: Map<String, List<Long>>,
     onDownloadLatest: () -> Unit,
     onDownloadVersionCode: (Long) -> Unit,
     onCancel: () -> Unit,
@@ -129,6 +130,7 @@ fun DownloadSection(
     if (askCode) {
         VersionCodeDialog(
             initial = null,
+            knownVersions = knownVersions,
             onDismiss = { askCode = false },
             onConfirm = { code ->
                 askCode = false

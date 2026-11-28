@@ -85,7 +85,9 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private suspend fun readInstalled() {
         val packages = container.trackedApps.current().map { it.packageName }
-        installed.value = packages.mapNotNull { container.installedApps.get(it) }.associateBy { it.packageName }
+        val apps = packages.mapNotNull { container.installedApps.get(it) }
+        installed.value = apps.associateBy { it.packageName }
+        container.versionCodes.recordAll(apps.map { Triple(it.packageName, it.versionName, it.versionCode) })
     }
 
     private companion object {

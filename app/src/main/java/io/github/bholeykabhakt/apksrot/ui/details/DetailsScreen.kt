@@ -114,6 +114,7 @@ fun DetailsScreen(
                     DownloadSection(
                         app = app,
                         download = download,
+                        knownVersions = state.knownVersions,
                         onDownloadLatest = viewModel::downloadLatest,
                         onDownloadVersionCode = viewModel::downloadVersionCode,
                         onCancel = viewModel::cancelDownload,

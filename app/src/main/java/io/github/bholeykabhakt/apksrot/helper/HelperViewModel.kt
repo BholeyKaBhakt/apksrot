@@ -42,11 +42,16 @@ class HelperViewModel(
     val request: MorpheRequest,
 ) : AndroidViewModel(application) {
 
-    private val play = application.container.play
-    private val fetcher = application.container.fetcher
+    private val container = application.container
+    private val play = container.play
+    private val fetcher = container.fetcher
 
     private val _state = MutableStateFlow<HelperState>(HelperState.Loading)
     val state: StateFlow<HelperState> = _state.asStateFlow()
+
+    private val _knownVersions = MutableStateFlow<Map<String, List<Long>>>(emptyMap())
+    /** Versions with a known code, offered as quick picks in the version code dialog. */
+    val knownVersions: StateFlow<Map<String, List<Long>>> = _knownVersions.asStateFlow()
 
     private var job: Job? = null
     private var app: PlayApp? = null
@@ -60,15 +65,18 @@ class HelperViewModel(
         _state.value = HelperState.Loading
         fetcher.pruneOutputs()
         val latest = play.details(request.packageName).also { app = it }
+        val known = knownCodes()
+        _knownVersions.value = known
         val plan = VersionPlan.decide(
             versionName = request.versionName,
             versionCodes = request.versionCodes,
             compatibleVersionNames = request.compatibleVersionNames,
             latestVersionName = latest.versionName,
             latestVersionCode = latest.versionCode,
+            knownCodes = known,
         )
         when (plan) {
-            is VersionPlan.Exact -> fetchFirstAvailable(latest, plan.versionCodes)
+            is VersionPlan.Exact -> fetchFirstAvailable(latest, plan.versionCodes, plan.versionName)
             VersionPlan.Latest -> fetch(latest, latest.versionCode)
             is VersionPlan.Mismatch ->
                 _state.value = HelperState.Choose(latest, plan.latestIsCompatible, codesUnavailable = false)
@@ -89,10 +97,18 @@ class HelperViewModel(
         job?.cancel()
     }
 
-    private suspend fun fetchFirstAvailable(latest: PlayApp, versionCodes: List<Long>) {
+    /** Codes seen for this app by version name, including the installed copy's. */
+    private suspend fun knownCodes(): Map<String, List<Long>> {
+        container.installedApps.get(request.packageName)?.let {
+            container.versionCodes.record(it.packageName, it.versionName, it.versionCode)
+        }
+        return container.versionCodes.of(request.packageName)
+    }
+
+    private suspend fun fetchFirstAvailable(latest: PlayApp, versionCodes: List<Long>, versionName: String?) {
         for (versionCode in versionCodes) {
             try {
-                fetch(latest, versionCode, explainUnavailable = false)
+                fetch(latest, versionCode, explainUnavailable = false, versionName = versionName)
                 return
             } catch (exception: PlayException) {
                 if (!exception.meansVersionUnavailable()) throw exception
@@ -109,11 +125,17 @@ class HelperViewModel(
      * @param explainUnavailable Whether to turn Play's refusal of an older version code into a
      *   message naming that code, instead of the generic "not offered" Play answers with.
      */
-    private suspend fun fetch(latest: PlayApp, versionCode: Long, explainUnavailable: Boolean = true) {
+    private suspend fun fetch(
+        latest: PlayApp,
+        versionCode: Long,
+        explainUnavailable: Boolean = true,
+        versionName: String? = null,
+    ) {
         val label = when {
             versionCode == latest.versionCode -> latest.versionName
-            versionCode in request.versionCodes && request.versionName != null -> request.versionName
-            else -> getApplication<Application>().getString(R.string.version_code_label, versionCode)
+            versionName != null -> versionName
+            else -> _knownVersions.value.entries.firstOrNull { versionCode in it.value }?.key
+                ?: getApplication<Application>().getString(R.string.version_code_label, versionCode)
         }
         _state.value = HelperState.Fetching(latest, label, FetchStep.Resolving)
         val apk = try {

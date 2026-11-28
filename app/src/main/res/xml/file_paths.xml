@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Finished downloads, shared read-only with the app that asked for them. -->
+    <cache-path
+        name="fetched"
+        path="fetched/" />
+</paths>

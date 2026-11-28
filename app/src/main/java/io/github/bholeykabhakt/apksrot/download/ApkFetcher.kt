@@ -15,6 +15,8 @@ data class FetchRequest(
     val packageName: String,
     val versionCode: Long,
     val offerType: Int = 1,
+    /** False to fail before downloading when Play serves the app as split APKs. */
+    val allowSplits: Boolean = true,
 )
 
 /** An original APK (or `.apks` of a split app) ready to hand on. */
@@ -54,6 +56,9 @@ class ApkFetcher(
         if (files.none { it.type == AppFile.Type.BASE }) {
             throw UserFacingException(context.getString(R.string.error_no_files))
         }
+        if (!request.allowSplits && files.any { it.type == AppFile.Type.SPLIT }) {
+            throw UserFacingException(context.getString(R.string.error_split_not_allowed))
+        }
 
         val workDir = File(workRoot, "${request.packageName}/${request.versionCode}")
         val apks = downloader.download(files, workDir) { onStep(FetchStep.Downloading(it)) }
@@ -77,10 +82,16 @@ class ApkFetcher(
         }
     }
 
-    /** Removes downloads and fetched files left behind by earlier runs. */
-    suspend fun clearCache() = withContext(Dispatchers.IO) {
-        workRoot.deleteRecursively()
-        outputRoot.deleteRecursively()
+    /** Directory the finished files are written to, for sharing through a FileProvider. */
+    val outputDirectory: File get() = outputRoot
+
+    /**
+     * Deletes fetched files older than [maxAgeMillis]. A file handed to another app is copied by
+     * it straight away, so old ones are only clutter. Unfinished downloads are kept for resuming.
+     */
+    suspend fun pruneOutputs(maxAgeMillis: Long = 60 * 60 * 1000L) = withContext(Dispatchers.IO) {
+        val cutoff = System.currentTimeMillis() - maxAgeMillis
+        outputRoot.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
     }
 
     private fun PackageInfo.requireMatches(request: FetchRequest) {

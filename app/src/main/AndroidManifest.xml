@@ -27,6 +27,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Morphe Manager's "APK download helper" contract. -->
+        <activity
+            android:name=".helper.HelperActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/helper_label"
+            android:theme="@style/Theme.ApkSrot.Helper">
+            <intent-filter>
+                <action android:name="app.morphe.manager.action.DOWNLOAD_ORIGINAL_APK" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

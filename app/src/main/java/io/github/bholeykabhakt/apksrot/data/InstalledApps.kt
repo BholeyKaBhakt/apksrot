@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -23,7 +24,7 @@ class InstalledApps(private val context: Context) {
 
     /** Installed apps sorted by label; system apps only when [includeSystem]. */
     suspend fun list(includeSystem: Boolean = false): List<InstalledApp> = withContext(Dispatchers.IO) {
-        packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
+        installedPackages()
             .filter { it.packageName != context.packageName && it.applicationInfo != null }
             .map { it.toInstalledApp() }
             .filter { includeSystem || !it.isSystem }
@@ -31,10 +32,27 @@ class InstalledApps(private val context: Context) {
     }
 
     fun get(packageName: String): InstalledApp? = try {
-        packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0)).toInstalledApp()
+        packageInfo(packageName).toInstalledApp()
     } catch (_: PackageManager.NameNotFoundException) {
         null
     }
+
+    // The flag-object overloads arrived in Android 13; older releases only have the int ones
+    private fun installedPackages(): List<PackageInfo> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstalledPackages(0)
+        }
+
+    private fun packageInfo(packageName: String): PackageInfo =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0)
+        }
 
     private fun PackageInfo.toInstalledApp() = InstalledApp(
         packageName = packageName,

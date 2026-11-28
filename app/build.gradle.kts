@@ -132,6 +132,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
     implementation(libs.okhttp)
+    implementation(libs.jsoup)
     implementation(libs.gplayapi)
     implementation(libs.protobuf.javalite)
     implementation(libs.kotlinx.coroutines.android)

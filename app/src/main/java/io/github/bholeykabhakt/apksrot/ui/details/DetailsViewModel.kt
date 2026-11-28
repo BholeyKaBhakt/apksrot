@@ -3,13 +3,17 @@ package io.github.bholeykabhakt.apksrot.ui.details
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.container
 import io.github.bholeykabhakt.apksrot.data.InstalledApp
+import io.github.bholeykabhakt.apksrot.download.DownloadState
 import io.github.bholeykabhakt.apksrot.play.PlayApp
 import io.github.bholeykabhakt.apksrot.play.userMessage
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -29,8 +33,30 @@ class DetailsViewModel(
     private val _state = MutableStateFlow(DetailsUiState())
     val state: StateFlow<DetailsUiState> = _state.asStateFlow()
 
+    val download: StateFlow<DownloadState> = container.downloads.observe(packageName)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadState.Idle)
+
     init {
         load()
+    }
+
+    fun downloadLatest() {
+        val app = _state.value.app ?: return
+        container.downloads.start(app, app.versionCode, app.versionName)
+    }
+
+    fun downloadVersionCode(versionCode: Long) {
+        val app = _state.value.app ?: return
+        val label = if (versionCode == app.versionCode) {
+            app.versionName
+        } else {
+            getApplication<Application>().getString(R.string.version_code_label, versionCode)
+        }
+        container.downloads.start(app, versionCode, label)
+    }
+
+    fun cancelDownload() {
+        container.downloads.cancel(packageName)
     }
 
     fun load() {

@@ -62,9 +62,9 @@ import io.github.bholeykabhakt.apksrot.util.formatSize
 fun DetailsScreen(
     viewModel: DetailsViewModel,
     onBack: () -> Unit,
-    actions: @Composable ColumnScope.(PlayApp) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val download by viewModel.download.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleResumeEffect(Unit) {
         viewModel.refreshInstalled()
@@ -97,7 +97,15 @@ fun DetailsScreen(
             ) {
                 item(key = "header") { Header(app) }
                 item(key = "versions") { Versions(app, state.installed) }
-                item(key = "actions") { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { actions(app) } }
+                item(key = "download") {
+                    DownloadSection(
+                        app = app,
+                        download = download,
+                        onDownloadLatest = viewModel::downloadLatest,
+                        onDownloadVersionCode = viewModel::downloadVersionCode,
+                        onCancel = viewModel::cancelDownload,
+                    )
+                }
                 if (app.changes.isNotBlank()) {
                     item(key = "changes") {
                         InfoCard(stringResource(R.string.details_whats_new)) { ExpandableHtml(app.changes, collapsedLines = 8) }

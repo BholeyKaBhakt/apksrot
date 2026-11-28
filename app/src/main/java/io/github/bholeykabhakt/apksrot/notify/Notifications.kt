@@ -1,0 +1,85 @@
+package io.github.bholeykabhakt.apksrot.notify
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import io.github.bholeykabhakt.apksrot.MainActivity
+import io.github.bholeykabhakt.apksrot.R
+
+/** Notification channels and the notifications ApkSrot posts. */
+object Notifications {
+    const val CHANNEL_DOWNLOADS = "downloads"
+    const val CHANNEL_RESULTS = "download_results"
+
+    fun createChannels(context: Context) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannels(
+            listOf(
+                NotificationChannel(
+                    CHANNEL_DOWNLOADS,
+                    context.getString(R.string.channel_downloads),
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
+                NotificationChannel(
+                    CHANNEL_RESULTS,
+                    context.getString(R.string.channel_download_results),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+            )
+        )
+    }
+
+    fun canPost(context: Context) =
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    /** A stable id per package, so a result replaces that app's earlier one. */
+    fun idFor(packageName: String, kind: Int) = packageName.hashCode() * 31 + kind
+
+    fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    fun progress(
+        context: Context,
+        title: String,
+        text: String,
+        fraction: Float?,
+        cancel: PendingIntent,
+    ): Notification = NotificationCompat.Builder(context, CHANNEL_DOWNLOADS)
+        .setSmallIcon(R.drawable.ic_stat_apksrot)
+        .setContentTitle(title)
+        .setContentText(text)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setProgress(100, ((fraction ?: 0f) * 100).toInt(), fraction == null)
+        .addAction(0, context.getString(R.string.action_cancel), cancel)
+        .setContentIntent(openAppIntent(context))
+        .build()
+
+    fun post(context: Context, id: Int, channel: String, title: String, text: String, intent: PendingIntent? = null) {
+        if (!canPost(context)) return
+        val notification = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(R.drawable.ic_stat_apksrot)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(intent ?: openAppIntent(context))
+            .build()
+        @Suppress("MissingPermission")
+        NotificationManagerCompat.from(context).notify(id, notification)
+    }
+}

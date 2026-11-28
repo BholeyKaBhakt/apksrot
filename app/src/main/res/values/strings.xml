@@ -65,6 +65,19 @@
     <string name="details_whats_new">What\'s new</string>
     <string name="details_about">About this app</string>
 
+    <!-- Downloads -->
+    <string name="download_version">Download %1$s</string>
+    <string name="download_other_version">Older version</string>
+    <string name="download_waiting">Waiting to start…</string>
+    <string name="download_saved">Saved to %1$s</string>
+    <string name="download_failed">Download of %1$s failed: %2$s</string>
+    <string name="download_notification_title">%1$s %2$s</string>
+    <string name="download_saved_title">%1$s %2$s saved</string>
+    <string name="download_failed_title">Couldn\'t download %1$s</string>
+    <string name="channel_downloads">Downloads in progress</string>
+    <string name="channel_download_results">Finished downloads</string>
+    <string name="action_share">Share</string>
+
     <!-- Common actions -->
     <string name="action_back">Back</string>
     <string name="action_clear">Clear</string>

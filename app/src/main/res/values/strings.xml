@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">ApkSrot</string>
+
+    <!-- Errors -->
+    <string name="error_rate_limited">Google is limiting requests right now. Try again in a few minutes.</string>
+    <string name="error_not_found">Google Play has no app with this package name.</string>
+    <string name="error_paid">This is a paid app. ApkSrot can only download free apps.</string>
+    <string name="error_not_supported">Google Play doesn\'t offer this app for this device or country.</string>
+    <string name="error_removed">This app was removed from Google Play.</string>
+    <string name="error_no_files">Google Play returned no files for this version.</string>
+    <string name="error_requires_account">This needs a Google account, which ApkSrot doesn\'t use.</string>
+    <string name="error_unauthorized">Google Play rejected the session. Try again.</string>
+    <string name="error_server">Google Play had a server error. Try again later.</string>
+    <string name="error_offline">No internet connection.</string>
+    <string name="error_timeout">The connection timed out.</string>
+    <string name="error_network">A network error interrupted the request.</string>
+    <string name="error_unknown">Something went wrong.</string>
 </resources>

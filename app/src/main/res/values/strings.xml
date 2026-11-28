@@ -50,7 +50,26 @@
     <string name="version_code_field">Version code</string>
     <string name="version_code_label">version code %1$d</string>
 
+    <!-- Search -->
+    <string name="search_hint">Apps or a package name</string>
+    <string name="search_open_package">Open this package</string>
+    <string name="search_installed">Installed apps</string>
+    <string name="search_on_play">On Google Play</string>
+    <string name="search_no_results">Nothing found for “%1$s”.</string>
+
+    <!-- Details -->
+    <string name="details_open_in_play">Open in Google Play</string>
+    <string name="details_on_play">On Google Play</string>
+    <string name="details_installed">Installed</string>
+    <string name="details_not_installed">Not installed</string>
+    <string name="details_whats_new">What\'s new</string>
+    <string name="details_about">About this app</string>
+
     <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_more">More</string>
+    <string name="action_less">Less</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_retry">Try again</string>
     <string name="action_download">Download</string>

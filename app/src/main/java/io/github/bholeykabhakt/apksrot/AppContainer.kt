@@ -1,6 +1,7 @@
 package io.github.bholeykabhakt.apksrot
 
 import android.content.Context
+import io.github.bholeykabhakt.apksrot.data.InstalledApps
 import io.github.bholeykabhakt.apksrot.download.ApkDownloader
 import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.play.PlayRepository
@@ -17,4 +18,6 @@ class AppContainer(context: Context) {
     val play = PlayRepository(context, httpClient)
 
     val fetcher = ApkFetcher(context, play, ApkDownloader(httpClient))
+
+    val installedApps = InstalledApps(context)
 }

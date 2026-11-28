@@ -1,6 +1,7 @@
 package io.github.bholeykabhakt.apksrot.play
 
 import android.content.Context
+import android.telephony.TelephonyManager
 import com.aurora.gplayapi.PlayClient
 import com.aurora.gplayapi.PlayException
 import com.aurora.gplayapi.android.NativeDeviceProperties
@@ -35,7 +36,21 @@ class PlayRepository(
         device = ::deviceProfile,
     )
     private val client = PlayClient(engine, sessions)
-    private val web = WebPlayClient(engine, locale = { Locale.getDefault() })
+    private val web = WebPlayClient(engine, locale = ::webLocale)
+
+    /**
+     * The website prices and filters by the `gl` country it is sent, while the anonymous API goes
+     * by where the device is. Sending the network's country keeps both lanes in agreement even
+     * when the phone's language is set to another region (en-US in India, say).
+     */
+    private fun webLocale(): Locale {
+        val default = Locale.getDefault()
+        val telephony = context.getSystemService(TelephonyManager::class.java)
+        val country = (telephony?.networkCountryIso ?: telephony?.simCountryIso)
+            ?.takeIf { it.length == 2 }?.uppercase(Locale.ROOT)
+            ?: return default
+        return Locale.Builder().setLanguage(default.language).setRegion(country).build()
+    }
 
     @Volatile
     private var profile: DeviceProfile? = null

@@ -86,10 +86,10 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var canNotify by remember { mutableStateOf(Notifications.canPost(context)) }
-    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        canNotify = granted
-        // Once denied for good, Android won't ask again; its settings page is the only way back.
-        if (!granted) context.openNotificationSettings()
+    val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        canNotify = Notifications.canPost(context)
+        // Once denied for good, or switched off in settings, the settings page is the only way back
+        if (!canNotify) context.openNotificationSettings()
     }
     val snackbar = remember { SnackbarHostState() }
     val scroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -151,7 +151,13 @@ fun HomeScreen(
                     }
                     if (state.checksEnabled && !canNotify) {
                         item(key = "notifications") {
-                            NotificationsBanner { askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                            NotificationsBanner {
+                                if (Notifications.isRuntimePermission) {
+                                    askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    context.openNotificationSettings()
+                                }
+                            }
                         }
                     }
                     items(state.items, key = { it.app.packageName }) { item ->

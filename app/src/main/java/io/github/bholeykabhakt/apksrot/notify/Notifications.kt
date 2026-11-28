@@ -1,16 +1,14 @@
 package io.github.bholeykabhakt.apksrot.notify
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import io.github.bholeykabhakt.apksrot.MainActivity
 import io.github.bholeykabhakt.apksrot.R
 
@@ -43,9 +41,11 @@ object Notifications {
         )
     }
 
-    fun canPost(context: Context) =
-        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    /** Whether notifications reach the user: allowed, and not switched off in the system settings. */
+    fun canPost(context: Context) = NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    /** Whether notifications are a permission to ask for (Android 13+) rather than only a setting. */
+    val isRuntimePermission get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
     /** A stable id per package, so a result replaces that app's earlier one. */
     fun idFor(packageName: String, kind: Int) = packageName.hashCode() * 31 + kind

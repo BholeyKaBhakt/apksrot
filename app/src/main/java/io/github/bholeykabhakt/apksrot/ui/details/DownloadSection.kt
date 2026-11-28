@@ -82,7 +82,7 @@ fun DownloadSection(
         pendingName = null
     }
     fun start(versionCode: Long, versionName: String? = null) {
-        if (Notifications.canPost(context)) {
+        if (Notifications.canPost(context) || !Notifications.isRuntimePermission) {
             download(versionCode, versionName)
         } else {
             pending = versionCode

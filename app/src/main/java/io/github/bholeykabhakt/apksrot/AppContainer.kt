@@ -9,6 +9,7 @@ import io.github.bholeykabhakt.apksrot.download.ApkDownloader
 import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.download.DownloadSaver
 import io.github.bholeykabhakt.apksrot.download.Downloads
+import io.github.bholeykabhakt.apksrot.lookup.MorpheLinks
 import io.github.bholeykabhakt.apksrot.play.PlayRepository
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -23,6 +24,8 @@ class AppContainer(context: Context) {
     val versionCodes = VersionCodes(context)
 
     val play = PlayRepository(context, httpClient, versionCodes)
+
+    val morpheLinks = MorpheLinks(httpClient, userAgent = "ApkSrot/${BuildConfig.VERSION_NAME}")
 
     val fetcher = ApkFetcher(context, play, ApkDownloader(httpClient), versionCodes)
 

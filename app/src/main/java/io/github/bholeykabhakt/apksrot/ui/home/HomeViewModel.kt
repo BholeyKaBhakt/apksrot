@@ -29,6 +29,8 @@ data class HomeUiState(
     val items: List<HomeItem> = emptyList(),
     val refreshing: Boolean = false,
     val checksEnabled: Boolean = false,
+    /** When the stalest app was last checked on Play; 0 before any check. */
+    val lastChecked: Long = 0,
 )
 
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
@@ -47,9 +49,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     ) { tracked, installedApps, busy, interval ->
         HomeUiState(
             loaded = true,
-            items = tracked.map { HomeItem(it, installedApps[it.packageName]) },
+            // Apps with an update come first; the store already keeps them sorted by name.
+            items = tracked.map { HomeItem(it, installedApps[it.packageName]) }.sortedByDescending { it.updateAvailable },
             refreshing = busy,
             checksEnabled = interval > 0,
+            lastChecked = tracked.filter { it.checkedAt > 0 }.minOfOrNull { it.checkedAt } ?: 0,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

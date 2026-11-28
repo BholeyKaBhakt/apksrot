@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">ApkSrot</string>
+    <string name="app_title" translatable="false">Apkस्रोत</string>
 
     <!-- Errors -->
     <string name="error_rate_limited">Google is limiting requests right now. Try again in a few minutes.</string>
@@ -60,6 +61,7 @@
     <string name="home_not_checked">Not checked yet</string>
     <string name="home_chip_update">Update available</string>
     <string name="home_chip_not_on_play">Not on Google Play</string>
+    <string name="home_checked">Checked %1$s</string>
     <string name="home_notifications_off">Allow notifications to hear about new versions.</string>
     <string name="action_allow">Allow</string>
 
@@ -91,7 +93,7 @@
     <string name="settings_download_folder">Download folder</string>
     <string name="settings_default_folder">Use the default folder</string>
     <string name="settings_about">About</string>
-    <string name="settings_version">ApkSrot %1$s</string>
+    <string name="settings_version">%1$s %2$s</string>
     <string name="settings_about_body">Downloads from Google Play without an account. Free software under the GPL 3.0 or later, built on Aurora OSS\'s gplayapi.</string>
 
     <!-- Search -->
@@ -108,6 +110,8 @@
     <string name="details_not_installed">Not installed</string>
     <string name="details_whats_new">What\'s new</string>
     <string name="details_about">About this app</string>
+    <string name="details_rating">★ %1$s</string>
+    <string name="details_downloads">%1$s downloads</string>
     <string name="details_track">Track</string>
     <string name="details_untrack">Stop tracking</string>
 

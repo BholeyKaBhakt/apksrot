@@ -5,12 +5,14 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Folder
@@ -19,11 +21,14 @@ import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -72,58 +77,60 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
         },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 32.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            item { SectionHeader(stringResource(R.string.settings_updates)) }
+            item { SectionHeader(stringResource(R.string.settings_updates), Modifier.padding(start = 4.dp)) }
             item {
-                SettingRow(
-                    icon = Icons.Rounded.NotificationsActive,
-                    title = stringResource(R.string.settings_update_interval),
-                    summary = intervalLabel(state.updateIntervalHours),
-                    onClick = { pickInterval = true },
-                )
-            }
-            item {
-                SettingRow(
-                    icon = Icons.Rounded.Refresh,
-                    title = stringResource(R.string.settings_check_now),
-                    summary = stringResource(R.string.settings_check_now_body),
-                    onClick = {
-                        viewModel.checkNow()
-                        Toast.makeText(context, R.string.settings_checking, Toast.LENGTH_SHORT).show()
-                    },
-                )
-            }
-
-            item { SectionHeader(stringResource(R.string.settings_downloads)) }
-            item {
-                SettingRow(
-                    icon = Icons.Rounded.Folder,
-                    title = stringResource(R.string.settings_download_folder),
-                    summary = state.folderName ?: DownloadSaver.DEFAULT_RELATIVE_PATH.trimEnd('/'),
-                    onClick = { pickFolder.launch(null) },
-                )
-            }
-            if (state.folderName != null) {
-                item {
+                SettingsGroup {
                     SettingRow(
-                        icon = Icons.Rounded.Restore,
-                        title = stringResource(R.string.settings_default_folder),
-                        summary = DownloadSaver.DEFAULT_RELATIVE_PATH.trimEnd('/'),
-                        onClick = viewModel::resetFolder,
+                        icon = Icons.Rounded.NotificationsActive,
+                        title = stringResource(R.string.settings_update_interval),
+                        summary = intervalLabel(state.updateIntervalHours),
+                        onClick = { pickInterval = true },
+                    )
+                    SettingRow(
+                        icon = Icons.Rounded.Refresh,
+                        title = stringResource(R.string.settings_check_now),
+                        summary = stringResource(R.string.settings_check_now_body),
+                        onClick = {
+                            viewModel.checkNow()
+                            Toast.makeText(context, R.string.settings_checking, Toast.LENGTH_SHORT).show()
+                        },
                     )
                 }
             }
 
-            item { SectionHeader(stringResource(R.string.settings_about)) }
+            item { SectionHeader(stringResource(R.string.settings_downloads), Modifier.padding(start = 4.dp)) }
             item {
-                SettingRow(
-                    icon = Icons.Rounded.Info,
-                    title = stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
-                    summary = stringResource(R.string.settings_about_body),
-                    onClick = null,
-                )
+                SettingsGroup {
+                    SettingRow(
+                        icon = Icons.Rounded.Folder,
+                        title = stringResource(R.string.settings_download_folder),
+                        summary = state.folderName ?: DownloadSaver.DEFAULT_RELATIVE_PATH.trimEnd('/'),
+                        onClick = { pickFolder.launch(null) },
+                    )
+                    if (state.folderName != null) {
+                        SettingRow(
+                            icon = Icons.Rounded.Restore,
+                            title = stringResource(R.string.settings_default_folder),
+                            summary = DownloadSaver.DEFAULT_RELATIVE_PATH.trimEnd('/'),
+                            onClick = viewModel::resetFolder,
+                        )
+                    }
+                }
+            }
+
+            item { SectionHeader(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp)) }
+            item {
+                SettingsGroup {
+                    SettingRow(
+                        icon = Icons.Rounded.Info,
+                        title = stringResource(R.string.settings_version, stringResource(R.string.app_title), BuildConfig.VERSION_NAME),
+                        summary = stringResource(R.string.settings_about_body),
+                        onClick = null,
+                    )
+                }
             }
         }
     }
@@ -168,6 +175,17 @@ private fun IntervalDialog(current: Int, onDismiss: () -> Unit, onPick: (Int) ->
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
+}
+
+/** Rows of one settings section on a rounded card. */
+@Composable
+private fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(Modifier.padding(vertical = 6.dp), content = content)
+    }
 }
 
 @Composable

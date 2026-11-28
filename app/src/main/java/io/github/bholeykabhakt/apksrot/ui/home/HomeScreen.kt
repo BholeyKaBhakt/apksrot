@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -70,6 +71,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.notify.Notifications
 import io.github.bholeykabhakt.apksrot.ui.components.AppIcon
+import io.github.bholeykabhakt.apksrot.ui.components.BrandTitle
 import io.github.bholeykabhakt.apksrot.ui.components.InstalledAppIcon
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -101,7 +103,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { BrandTitle(style = MaterialTheme.typography.headlineSmall) },
                 actions = {
                     IconButton(onClick = onSearch) { Icon(Icons.Rounded.Search, stringResource(R.string.home_search)) }
                     IconButton(onClick = onSettings) { Icon(Icons.Rounded.Settings, stringResource(R.string.settings_title)) }
@@ -134,6 +136,19 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                    if (state.lastChecked > 0) {
+                        item(key = "checked") {
+                            Text(
+                                stringResource(
+                                    R.string.home_checked,
+                                    DateUtils.getRelativeTimeSpanString(state.lastChecked).toString().lowercase(),
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 4.dp),
+                            )
+                        }
+                    }
                     if (state.checksEnabled && !canNotify) {
                         item(key = "notifications") {
                             NotificationsBanner { askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS) }

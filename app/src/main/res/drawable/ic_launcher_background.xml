@@ -14,10 +14,27 @@
                 android:startY="0"
                 android:type="linear">
                 <item
-                    android:color="#FF0A5C63"
+                    android:color="#FF0A4652"
                     android:offset="0" />
                 <item
-                    android:color="#FF19A7A8"
+                    android:color="#FF14A5A6"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Soft light from the top left. -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="30"
+                android:centerY="22"
+                android:gradientRadius="62"
+                android:type="radial">
+                <item
+                    android:color="#38FFFFFF"
+                    android:offset="0" />
+                <item
+                    android:color="#00FFFFFF"
                     android:offset="1" />
             </gradient>
         </aapt:attr>

@@ -1,11 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A drop (srot: a spring, a source) with a download arrow, falling into ripples. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,78.5a20,4.8 0,1 0,40 0a20,4.8 0,1 0,-40 0"
+        android:strokeWidth="2"
+        android:strokeColor="#59FFFFFF" />
+    <path
+        android:pathData="M43,78.5a11,2.6 0,1 0,22 0a11,2.6 0,1 0,-22 0"
+        android:strokeWidth="2.4"
+        android:strokeColor="#D9FFFFFF" />
+    <path
         android:fillType="evenOdd"
-        android:pathData="M54,25C54,25 35,45 35,61A19,19 0,0 0,73,61C73,45 54,25 54,25Z M51.5,46h5v15h-5z M45.5,60.5h17l-8.5,10z" />
+        android:pathData="M54,23C54,23 38.5,40 38.5,53A15.5,15.5 0,0 0,69.5,53C69.5,40 54,23 54,23Z M51.25,38.5h5.5v12h5.75l-8.5,9.5l-8.5,-9.5h5.75z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="54"
+                android:endY="68.5"
+                android:startX="54"
+                android:startY="23"
+                android:type="linear">
+                <item
+                    android:color="#FFFFFFFF"
+                    android:offset="0" />
+                <item
+                    android:color="#FFCFF3F0"
+                    android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

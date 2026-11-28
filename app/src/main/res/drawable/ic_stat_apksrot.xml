@@ -6,10 +6,10 @@
     android:viewportHeight="60">
     <group
         android:translateX="-24"
-        android:translateY="-22.5">
+        android:translateY="-15.75">
         <path
             android:fillColor="#FFFFFFFF"
             android:fillType="evenOdd"
-            android:pathData="M54,25C54,25 35,45 35,61A19,19 0,0 0,73,61C73,45 54,25 54,25Z M51.5,46h5v15h-5z M45.5,60.5h17l-8.5,10z" />
+            android:pathData="M54,23C54,23 38.5,40 38.5,53A15.5,15.5 0,0 0,69.5,53C69.5,40 54,23 54,23Z M51.25,38.5h5.5v12h5.75l-8.5,9.5l-8.5,-9.5h5.75z" />
     </group>
 </vector>

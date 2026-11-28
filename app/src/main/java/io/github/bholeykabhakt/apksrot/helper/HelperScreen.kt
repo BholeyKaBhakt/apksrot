@@ -264,7 +264,9 @@ private fun Failed(
                 TextButton(onClick = onOpenWebsite) { Text(stringResource(R.string.helper_open_website)) }
             }
             TextButton(onClick = onCancel) { Text(stringResource(R.string.action_close)) }
-            Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+            if (state.canRetry) {
+                Button(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+            }
         }
     }
 }

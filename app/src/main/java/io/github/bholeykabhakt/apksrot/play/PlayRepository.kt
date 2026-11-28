@@ -66,6 +66,23 @@ class PlayRepository(
         versionCodes.recordAll(apps.map { Triple(it.packageName, it.versionName, it.versionCode) })
     }
 
+    /**
+     * A publisher's apps. The anonymous API has no developer pages, so this pages through the
+     * Play website's `pub:` search, keeping apps whose publisher matches exactly when any do.
+     */
+    suspend fun developerApps(developer: String, maxPages: Int = 3): List<PlayApp> = withContext(Dispatchers.IO) {
+        val query = "pub:\"$developer\""
+        var bundle = web.search.results(query)
+        val apps = bundle.clusters.flatMap { it.apps }.toMutableList()
+        repeat(maxPages - 1) {
+            val next = bundle.next ?: return@repeat
+            bundle = web.search.next(query, next)
+            apps += bundle.clusters.flatMap { it.apps }
+        }
+        val all = apps.distinctBy { it.packageName }.map { it.toPlayApp() }
+        all.filter { it.developer.equals(developer, ignoreCase = true) }.ifEmpty { all }
+    }
+
     suspend fun search(query: String): List<PlayApp> = withContext(Dispatchers.IO) {
         web.search.results(query).clusters
             .flatMap { it.apps }

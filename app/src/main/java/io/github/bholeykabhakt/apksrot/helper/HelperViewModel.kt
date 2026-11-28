@@ -32,7 +32,8 @@ sealed interface HelperState {
 
     data class Fetching(val app: PlayApp, val versionLabel: String, val step: FetchStep) : HelperState
 
-    data class Failed(val message: String, val app: PlayApp?) : HelperState
+    /** @property canRetry False when trying again can't help, as for a paid app. */
+    data class Failed(val message: String, val app: PlayApp?, val canRetry: Boolean = true) : HelperState
 
     data class Done(val apk: FetchedApk) : HelperState
 }
@@ -65,6 +66,10 @@ class HelperViewModel(
         _state.value = HelperState.Loading
         fetcher.pruneOutputs()
         val latest = play.details(request.packageName).also { app = it }
+        if (!latest.isFree) {
+            _state.value = HelperState.Failed(getApplication<Application>().getString(R.string.error_paid), latest, canRetry = false)
+            return@launch
+        }
         val known = knownCodes()
         _knownVersions.value = known
         val plan = VersionPlan.decide(

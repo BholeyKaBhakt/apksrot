@@ -12,6 +12,9 @@ data object SearchRoute
 data class DetailsRoute(val packageName: String)
 
 @Serializable
+data class DeveloperRoute(val name: String)
+
+@Serializable
 data object ChooseAppsRoute
 
 @Serializable

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -82,6 +83,11 @@ fun DownloadSection(
         }
     }
 
+    if (!app.isFree) {
+        PaidNotice(app.price)
+        return
+    }
+
     AnimatedContent(
         targetState = download,
         contentKey = { it is DownloadState.Running },
@@ -136,6 +142,24 @@ fun DownloadSection(
                 askCode = false
                 start(code)
             },
+        )
+    }
+}
+
+/** Paid apps need a purchase on an account, which an anonymous session can't make. */
+@Composable
+private fun PaidNotice(price: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.download_paid, price.ifBlank { stringResource(R.string.paid) }))
+        }
+        Text(
+            stringResource(R.string.download_paid_body),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp),
         )
     }
 }

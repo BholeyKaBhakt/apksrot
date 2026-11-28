@@ -18,12 +18,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.bholeykabhakt.apksrot.ui.ChooseAppsRoute
 import io.github.bholeykabhakt.apksrot.ui.DetailsRoute
+import io.github.bholeykabhakt.apksrot.ui.DeveloperRoute
 import io.github.bholeykabhakt.apksrot.ui.HomeRoute
 import io.github.bholeykabhakt.apksrot.ui.SearchRoute
 import io.github.bholeykabhakt.apksrot.ui.SettingsRoute
 import io.github.bholeykabhakt.apksrot.ui.choose.ChooseAppsScreen
 import io.github.bholeykabhakt.apksrot.ui.details.DetailsScreen
 import io.github.bholeykabhakt.apksrot.ui.details.DetailsViewModel
+import io.github.bholeykabhakt.apksrot.ui.developer.DeveloperScreen
+import io.github.bholeykabhakt.apksrot.ui.developer.DeveloperViewModel
 import io.github.bholeykabhakt.apksrot.ui.home.HomeScreen
 import io.github.bholeykabhakt.apksrot.ui.search.SearchScreen
 import io.github.bholeykabhakt.apksrot.ui.settings.SettingsScreen
@@ -86,6 +89,16 @@ private fun ApkSrotNavHost(openPackage: String?, onOpened: () -> Unit) {
             DetailsScreen(
                 viewModel = viewModel { DetailsViewModel(application, route.packageName) },
                 onBack = { navController.popBackStack() },
+                onOpenDeveloper = { navController.navigate(DeveloperRoute(it)) },
+            )
+        }
+        composable<DeveloperRoute> { entry ->
+            val route = entry.toRoute<DeveloperRoute>()
+            val application = LocalContext.current.applicationContext as Application
+            DeveloperScreen(
+                viewModel = viewModel { DeveloperViewModel(application, route.name) },
+                onBack = { navController.popBackStack() },
+                onOpenApp = { navController.navigate(DetailsRoute(it)) },
             )
         }
         composable<ChooseAppsRoute> {

@@ -132,6 +132,18 @@
     <string name="update_open_details">Tap to see what\'s new.</string>
     <string name="action_share">Share</string>
 
+    <!-- Paid apps -->
+    <string name="paid">Paid</string>
+    <string name="download_paid">%1$s · can\'t download</string>
+    <string name="download_paid_body">Paid apps need a purchase on a Google account, and ApkSrot uses none.</string>
+
+    <!-- Publisher -->
+    <string name="details_more_from_developer">More from this publisher</string>
+    <plurals name="developer_app_count">
+        <item quantity="one">%d app on Google Play</item>
+        <item quantity="other">%d apps on Google Play</item>
+    </plurals>
+
     <!-- Common actions -->
     <string name="action_back">Back</string>
     <string name="action_more_options">More options</string>

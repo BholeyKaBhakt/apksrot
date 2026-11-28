@@ -53,9 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.data.InstalledApp
-import io.github.bholeykabhakt.apksrot.play.PlayApp
-import io.github.bholeykabhakt.apksrot.ui.components.AppIcon
 import io.github.bholeykabhakt.apksrot.ui.components.InstalledAppIcon
+import io.github.bholeykabhakt.apksrot.ui.components.PlayAppRow
 import io.github.bholeykabhakt.apksrot.ui.components.SectionHeader
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -187,22 +186,10 @@ private fun LazyListScope.playSection(
                 }
             }
             items(results.apps, key = { "play:${it.packageName}" }) { app ->
-                PlayRow(app) { onOpenApp(app.packageName) }
+                PlayAppRow(app, onClick = { onOpenApp(app.packageName) })
             }
         }
     }
-}
-
-@Composable
-private fun PlayRow(app: PlayApp, onClick: () -> Unit) {
-    ListItem(
-        supportingContent = {
-            Text(app.developer.ifBlank { app.packageName }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        leadingContent = { AppIcon(app.iconUrl, contentDescription = null, size = 44.dp) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
-    ) { Text(app.name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable

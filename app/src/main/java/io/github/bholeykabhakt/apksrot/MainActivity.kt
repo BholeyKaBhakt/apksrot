@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import io.github.bholeykabhakt.apksrot.ui.ChooseAppsRoute
@@ -64,7 +65,11 @@ private fun ApkSrotNavHost(openPackage: String?, onOpened: () -> Unit) {
     val navController = rememberNavController()
     LaunchedEffect(openPackage) {
         if (openPackage != null) {
-            navController.navigate(DetailsRoute(openPackage)) { launchSingleTop = true }
+            // Single-top would keep another app's details on screen, since the route type matches
+            val shown = navController.currentBackStackEntry
+                ?.takeIf { it.destination.hasRoute<DetailsRoute>() }
+                ?.toRoute<DetailsRoute>()?.packageName
+            if (shown != openPackage) navController.navigate(DetailsRoute(openPackage))
             onOpened()
         }
     }

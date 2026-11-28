@@ -7,7 +7,8 @@ their updates. ApkSrot tracks apps by package name and never installs anything.
 
 ## Features
 
-- **Morphe Manager helper**: hands Morphe (1.25+) the original APK it asks for, no APK sites.
+- **Morphe Manager helper**: hands Morphe (1.25+) the original APK it asks for, straight from Google Play.
+- **Version code lookup**: finds a version's code on APKMirror or APKCube when the patches don't name one.
 - **Update tracker**: installed version next to Google Play's, and a notification for each new one.
 - **Downloads**: latest or any version code of free apps; split apps saved as one `.apks`.
 - **Browse**: search Google Play, open a package name, or see a publisher's other apps.

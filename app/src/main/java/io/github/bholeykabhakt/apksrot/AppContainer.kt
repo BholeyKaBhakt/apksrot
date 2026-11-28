@@ -1,6 +1,8 @@
 package io.github.bholeykabhakt.apksrot
 
 import android.content.Context
+import io.github.bholeykabhakt.apksrot.download.ApkDownloader
+import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.play.PlayRepository
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -13,4 +15,6 @@ class AppContainer(context: Context) {
         .build()
 
     val play = PlayRepository(context, httpClient)
+
+    val fetcher = ApkFetcher(context, play, ApkDownloader(httpClient))
 }

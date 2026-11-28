@@ -3,6 +3,7 @@ package io.github.bholeykabhakt.apksrot.play
 import android.content.Context
 import com.aurora.gplayapi.PlayException
 import io.github.bholeykabhakt.apksrot.R
+import io.github.bholeykabhakt.apksrot.download.HashMismatchException
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -29,6 +30,7 @@ private fun Throwable.messageRes(): Int = when (this) {
     is PlayException.ServerError -> R.string.error_server
     is UnknownHostException, is ConnectException -> R.string.error_offline
     is SocketTimeoutException -> R.string.error_timeout
+    is HashMismatchException -> R.string.error_download_failed
     is IOException -> R.string.error_network
     else -> R.string.error_unknown
 }

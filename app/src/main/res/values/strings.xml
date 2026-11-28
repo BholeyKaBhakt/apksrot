@@ -15,5 +15,8 @@
     <string name="error_offline">No internet connection.</string>
     <string name="error_timeout">The connection timed out.</string>
     <string name="error_network">A network error interrupted the request.</string>
+    <string name="error_unreadable_apk">The downloaded APK can\'t be read.</string>
+    <string name="error_wrong_apk">Google Play sent %1$s version code %2$d instead of %3$s version code %4$d.</string>
+    <string name="error_download_failed">The download failed. Try again.</string>
     <string name="error_unknown">Something went wrong.</string>
 </resources>

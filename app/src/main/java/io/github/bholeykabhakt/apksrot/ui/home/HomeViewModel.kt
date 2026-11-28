@@ -1,0 +1,91 @@
+package io.github.bholeykabhakt.apksrot.ui.home
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.bholeykabhakt.apksrot.container
+import io.github.bholeykabhakt.apksrot.data.InstalledApp
+import io.github.bholeykabhakt.apksrot.data.TrackedApp
+import io.github.bholeykabhakt.apksrot.play.userMessage
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class HomeItem(
+    val app: TrackedApp,
+    val installed: InstalledApp?,
+) {
+    val updateAvailable: Boolean get() = app.hasUpdate(installed?.versionCode)
+}
+
+data class HomeUiState(
+    val loaded: Boolean = false,
+    val items: List<HomeItem> = emptyList(),
+    val refreshing: Boolean = false,
+)
+
+class HomeViewModel(application: Application) : AndroidViewModel(application) {
+    private val container = application.container
+
+    private val refreshing = MutableStateFlow(false)
+    private val installed = MutableStateFlow<Map<String, InstalledApp>>(emptyMap())
+    private val _messages = Channel<String>(Channel.BUFFERED)
+    val messages: Flow<String> = _messages.receiveAsFlow()
+
+    val state: StateFlow<HomeUiState> = combine(
+        container.trackedApps.apps,
+        installed,
+        refreshing,
+    ) { tracked, installedApps, busy ->
+        HomeUiState(
+            loaded = true,
+            items = tracked.map { HomeItem(it, installedApps[it.packageName]) },
+            refreshing = busy,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    /**
+     * Re-reads installed versions whenever the screen comes back, and asks Play again when
+     * the last check is old or an app was just added.
+     */
+    fun onResume() {
+        viewModelScope.launch {
+            readInstalled()
+            val now = System.currentTimeMillis()
+            if (container.trackedApps.current().any { it.checkedAt == 0L || now - it.checkedAt > STALE_AFTER_MILLIS }) {
+                refresh()
+            }
+        }
+    }
+
+    fun refresh() {
+        if (refreshing.value) return
+        viewModelScope.launch {
+            refreshing.value = true
+            try {
+                val packages = container.trackedApps.current().map { it.packageName }
+                container.trackedApps.updateFromPlay(container.play.details(packages), packages.toSet())
+                readInstalled()
+            } catch (exception: Exception) {
+                _messages.send(exception.userMessage(getApplication()))
+            } finally {
+                refreshing.value = false
+            }
+        }
+    }
+
+    private suspend fun readInstalled() {
+        val packages = container.trackedApps.current().map { it.packageName }
+        installed.value = packages.mapNotNull { container.installedApps.get(it) }.associateBy { it.packageName }
+    }
+
+    private companion object {
+        const val STALE_AFTER_MILLIS = 30 * 60 * 1000L
+    }
+}

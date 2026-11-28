@@ -22,6 +22,8 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -65,6 +68,7 @@ fun DetailsScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val download by viewModel.download.collectAsStateWithLifecycle()
+    val tracked by viewModel.tracked.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LifecycleResumeEffect(Unit) {
         viewModel.refreshInstalled()
@@ -81,6 +85,15 @@ fun DetailsScreen(
                     }
                 },
                 actions = {
+                    if (state.app != null) {
+                        IconButton(onClick = viewModel::toggleTracked) {
+                            Icon(
+                                if (tracked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                                stringResource(if (tracked) R.string.details_untrack else R.string.details_track),
+                                tint = if (tracked) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                            )
+                        }
+                    }
                     IconButton(onClick = { context.openInPlayStore(viewModel.packageName) }) {
                         Icon(Icons.AutoMirrored.Rounded.OpenInNew, stringResource(R.string.details_open_in_play))
                     }

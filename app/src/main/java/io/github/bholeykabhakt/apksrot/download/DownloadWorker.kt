@@ -50,7 +50,7 @@ class DownloadWorker(
                 val reporter = launch { steps.sample(PROGRESS_INTERVAL_MILLIS).collect { report(it) } }
                 try {
                     val apk = container.fetcher.fetch(request) { steps.value = it }
-                    container.saver.save(apk.file, folder = null).also { apk.file.delete() }
+                    container.saver.save(apk.file, container.settings.downloadFolder()).also { apk.file.delete() }
                 } finally {
                     reporter.cancel()
                 }

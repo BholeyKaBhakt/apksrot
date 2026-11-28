@@ -13,16 +13,20 @@ data class InstalledApp(
     val label: String,
     val versionName: String,
     val versionCode: Long,
+    /** Shipped with the system image, updated since or not. */
+    val isSystem: Boolean = false,
 )
 
-/** Reads installed apps, the ones a user can have installed from an app store. */
+/** Reads the apps installed on this device. */
 class InstalledApps(private val context: Context) {
     private val packageManager get() = context.packageManager
 
-    suspend fun list(): List<InstalledApp> = withContext(Dispatchers.IO) {
+    /** Installed apps sorted by label; system apps only when [includeSystem]. */
+    suspend fun list(includeSystem: Boolean = false): List<InstalledApp> = withContext(Dispatchers.IO) {
         packageManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0))
-            .filter { it.packageName != context.packageName && it.isUserFacing() }
+            .filter { it.packageName != context.packageName && it.applicationInfo != null }
             .map { it.toInstalledApp() }
+            .filter { includeSystem || !it.isSystem }
             .sortedBy { it.label.lowercase() }
     }
 
@@ -32,16 +36,11 @@ class InstalledApps(private val context: Context) {
         null
     }
 
-    private fun PackageInfo.isUserFacing(): Boolean {
-        val flags = applicationInfo?.flags ?: return false
-        // Updated system apps (Chrome, Gmail…) are on Play too; pristine system apps are not.
-        return flags and ApplicationInfo.FLAG_SYSTEM == 0 || flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
-    }
-
     private fun PackageInfo.toInstalledApp() = InstalledApp(
         packageName = packageName,
         label = applicationInfo?.loadLabel(packageManager)?.toString() ?: packageName,
         versionName = versionName.orEmpty(),
         versionCode = longVersionCode,
+        isSystem = (applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_SYSTEM != 0,
     )
 }

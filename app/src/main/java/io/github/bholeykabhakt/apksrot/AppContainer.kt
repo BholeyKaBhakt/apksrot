@@ -2,6 +2,8 @@ package io.github.bholeykabhakt.apksrot
 
 import android.content.Context
 import io.github.bholeykabhakt.apksrot.data.InstalledApps
+import io.github.bholeykabhakt.apksrot.data.Settings
+import io.github.bholeykabhakt.apksrot.data.TrackedApps
 import io.github.bholeykabhakt.apksrot.download.ApkDownloader
 import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.download.DownloadSaver
@@ -26,4 +28,8 @@ class AppContainer(context: Context) {
     val saver = DownloadSaver(context)
 
     val downloads = Downloads(context)
+
+    val settings = Settings(context)
+
+    val trackedApps = TrackedApps(context)
 }

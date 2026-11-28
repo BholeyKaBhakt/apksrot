@@ -36,6 +36,19 @@ class DetailsViewModel(
     val download: StateFlow<DownloadState> = container.downloads.observe(packageName)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadState.Idle)
 
+    val tracked: StateFlow<Boolean> = container.trackedApps.isTracked(packageName)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun toggleTracked() {
+        val app = _state.value.app
+        viewModelScope.launch {
+            when {
+                tracked.value -> container.trackedApps.untrack(packageName)
+                app != null -> container.trackedApps.track(app)
+            }
+        }
+    }
+
     init {
         load()
     }
@@ -65,6 +78,8 @@ class DetailsViewModel(
             try {
                 val app = container.play.details(packageName)
                 _state.update { it.copy(app = app, loading = false) }
+                // Keep a tracked app's snapshot current while we have fresh details anyway.
+                container.trackedApps.updateFromPlay(listOf(app), setOf(packageName))
             } catch (exception: Exception) {
                 _state.update { it.copy(loading = false, error = exception.userMessage(getApplication())) }
             }

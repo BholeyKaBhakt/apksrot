@@ -4,7 +4,7 @@ package io.github.bholeykabhakt.apksrot.lookup
 sealed interface RouteStep {
     data class Open(val url: String) : RouteStep
 
-    /** Ask Morphe's web search where the version is, then go on with [LookupRoute.onMorphe]. */
+    /** Follow the web-search link Morphe sent, then go on with [LookupRoute.onMorphe]. */
     data object AskMorphe : RouteStep
 
     /** Nothing to go on yet, as on a page about to move on by itself: read it again later. */
@@ -18,20 +18,26 @@ sealed interface RouteStep {
  * Finds the page that lists a version's code, starting from nothing but the package name.
  *
  * - For a version: APKMirror's search, then that version's release page, which lists the code
- *   of every variant. Failing that, APKCube's list of old versions, then Morphe's web search.
+ *   of every variant. Failing that, APKCube's list of old versions.
  * - For any version: APKCube's list of old versions, which covers everything it has, then
- *   APKMirror's newest release, then Morphe's web search.
+ *   APKMirror's newest release.
+ * - Last, when Morphe sent its web-search link with the request ([hasMorpheLink]), the page that
+ *   link leads to.
  *
  * Each page is read before the next step is chosen, so a site that lacks the app or the version
  * hands over to the next one.
  */
-class LookupRoute(private val packageName: String, private val versionName: String?) {
+class LookupRoute(
+    private val packageName: String,
+    private val versionName: String?,
+    hasMorpheLink: Boolean = false,
+) {
 
     private enum class Source { APKMIRROR, APKCUBE, MORPHE }
 
     private val sources =
-        if (versionName != null) listOf(Source.APKMIRROR, Source.APKCUBE, Source.MORPHE)
-        else listOf(Source.APKCUBE, Source.APKMIRROR, Source.MORPHE)
+        (if (versionName != null) listOf(Source.APKMIRROR, Source.APKCUBE) else listOf(Source.APKCUBE, Source.APKMIRROR)) +
+            listOfNotNull(Source.MORPHE.takeIf { hasMorpheLink })
     private var source = 0
     private val opened = mutableSetOf<String>()
 

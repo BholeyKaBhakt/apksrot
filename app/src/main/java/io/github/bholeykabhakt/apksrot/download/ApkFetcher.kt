@@ -46,7 +46,8 @@ class ApkFetcher(
     private val context: Context,
     private val play: PlayRepository,
     private val downloader: ApkDownloader,
-    private val versionCodes: VersionCodes,
+    /** Where fetched versions are noted, or null for a fetch whose codes must not be offered later. */
+    private val versionCodes: VersionCodes?,
 ) {
     private val workRoot get() = File(context.cacheDir, "downloads")
     private val outputRoot get() = File(context.cacheDir, "fetched")
@@ -81,7 +82,7 @@ class ApkFetcher(
             workDir.deleteRecursively()
 
             FetchedApk(output, request.packageName, versionName, info.longVersionCode, splitCount)
-        }.also { versionCodes.record(it.packageName, it.versionName, it.versionCode) }
+        }.also { versionCodes?.record(it.packageName, it.versionName, it.versionCode) }
     }
 
     /** Directory the finished files are written to, for sharing through a FileProvider. */

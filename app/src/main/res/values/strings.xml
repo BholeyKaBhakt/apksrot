@@ -19,6 +19,10 @@
     <string name="error_unreadable_apk">The downloaded APK can\'t be read.</string>
     <string name="error_wrong_apk" tools:ignore="PluralsCandidate">Google Play sent %1$s version code %2$d instead of %3$s version code %4$d.</string>
     <string name="error_download_failed">The download failed. Try again.</string>
+    <string name="error_form_factor">ApkSrot can\'t get %1$s builds from Google Play.</string>
+    <string name="form_factor_wearable">Wear OS</string>
+    <string name="form_factor_automotive">Android Automotive</string>
+    <string name="error_min_sdk">This version needs Android API level %1$d or later, and this device has API level %2$d.</string>
     <string name="error_version_unavailable">Google Play doesn\'t serve version code %1$d of this app.</string>
     <string name="error_split_not_allowed">These patches need a single APK, but Google Play serves this app only as split APKs.</string>
     <string name="error_unknown">Something went wrong.</string>
@@ -27,6 +31,9 @@
     <string name="helper_label">ApkSrot</string>
     <string name="helper_requested_version">Morphe asked for %1$s</string>
     <string name="helper_requested_any">Morphe asked for any supported version</string>
+    <string name="helper_build_tv">Android TV build</string>
+    <string name="helper_build_wearable">Wear OS build</string>
+    <string name="helper_build_automotive">Android Automotive build</string>
     <string name="helper_loading">Checking Google Play…</string>
     <string name="helper_step_resolving">Asking Google Play for the files…</string>
     <string name="helper_step_downloading">%1$s of %2$s</string>

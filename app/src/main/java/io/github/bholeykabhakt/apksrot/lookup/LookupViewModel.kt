@@ -58,7 +58,7 @@ class LookupViewModel(
     /** ABIs this device runs, best first. */
     val supportedAbis: List<String> = Build.SUPPORTED_ABIS.toList()
 
-    private val route = LookupRoute(request.packageName, request.versionName)
+    private val route = LookupRoute(request.packageName, request.versionName, hasMorpheLink = request.webSearchUrl != null)
     private val routed = mutableSetOf<String>()
     private val openedHosts = mutableSetOf<String>()
     private var steering = true
@@ -148,10 +148,11 @@ class LookupViewModel(
                 _navigation.trySend(step.url)
             }
             RouteStep.AskMorphe -> {
+                val link = request.webSearchUrl ?: return follow(route.onMorphe(null))
                 _state.update { it.copy(searching = MORPHE) }
                 viewModelScope.launch {
                     val links = getApplication<Application>().container.morpheLinks
-                    follow(route.onMorphe(links.pageFor(request.packageName, request.versionName, supportedAbis.first())))
+                    follow(route.onMorphe(links.follow(link)))
                 }
             }
             is RouteStep.Stay -> {

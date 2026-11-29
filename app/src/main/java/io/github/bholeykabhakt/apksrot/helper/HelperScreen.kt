@@ -54,6 +54,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.bholeykabhakt.apksrot.R
+import io.github.bholeykabhakt.apksrot.play.FormFactor
 import io.github.bholeykabhakt.apksrot.download.FetchStep
 import io.github.bholeykabhakt.apksrot.lookup.LookUpVersionCode
 import io.github.bholeykabhakt.apksrot.ui.components.AppIcon
@@ -150,6 +151,15 @@ private fun Header(request: MorpheRequest, state: HelperState) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            val build = when (request.formFactor) {
+                FormFactor.MOBILE -> null
+                FormFactor.TV -> R.string.helper_build_tv
+                FormFactor.WEARABLE -> R.string.helper_build_wearable
+                FormFactor.AUTOMOTIVE -> R.string.helper_build_automotive
+            }
+            if (build != null) {
+                Text(stringResource(build), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -212,7 +222,7 @@ private fun Choose(
         result?.let { onDownloadVersionCodes(it.versionCodes, it.versionName) }
     }
     val findCode = {
-        lookUp.launch(LookUpVersionCode.Request(request.packageName, state.app.name, request.versionName))
+        lookUp.launch(LookUpVersionCode.Request(request.packageName, state.app.name, request.versionName, request.webSearchUrl))
     }
     Column {
         Text(stringResource(R.string.helper_choose_title, latest), style = MaterialTheme.typography.titleMedium)

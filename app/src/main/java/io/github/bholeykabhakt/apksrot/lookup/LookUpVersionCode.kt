@@ -11,8 +11,16 @@ import androidx.activity.result.contract.ActivityResultContract
  */
 class LookUpVersionCode : ActivityResultContract<LookUpVersionCode.Request, LookUpVersionCode.Result?>() {
 
-    /** @property versionName The version to look for, or null for any. */
-    data class Request(val packageName: String, val appName: String, val versionName: String?)
+    /**
+     * @property versionName The version to look for, or null for any.
+     * @property webSearchUrl Morphe's web-search link for the build, when Morphe sent one.
+     */
+    data class Request(
+        val packageName: String,
+        val appName: String,
+        val versionName: String?,
+        val webSearchUrl: String? = null,
+    )
 
     /** @property versionCodes Codes of [versionName], best first, to try in turn. */
     data class Result(val versionName: String, val versionCodes: List<Long>)
@@ -22,6 +30,7 @@ class LookUpVersionCode : ActivityResultContract<LookUpVersionCode.Request, Look
             .putExtra(EXTRA_PACKAGE, input.packageName)
             .putExtra(EXTRA_APP_NAME, input.appName)
             .putExtra(EXTRA_VERSION_NAME, input.versionName)
+            .putExtra(EXTRA_WEB_SEARCH_URL, input.webSearchUrl)
 
     override fun parseResult(resultCode: Int, intent: Intent?): Result? {
         if (resultCode != Activity.RESULT_OK || intent == null) return null
@@ -36,6 +45,7 @@ class LookUpVersionCode : ActivityResultContract<LookUpVersionCode.Request, Look
         const val EXTRA_APP_NAME = "io.github.bholeykabhakt.apksrot.extra.APP_NAME"
         const val EXTRA_VERSION_NAME = "io.github.bholeykabhakt.apksrot.extra.VERSION_NAME"
         const val EXTRA_VERSION_CODES = "io.github.bholeykabhakt.apksrot.extra.VERSION_CODES"
+        const val EXTRA_WEB_SEARCH_URL = "io.github.bholeykabhakt.apksrot.extra.WEB_SEARCH_URL"
 
         fun requestFrom(intent: Intent): Request? {
             val packageName = intent.getStringExtra(EXTRA_PACKAGE)?.takeIf { it.isNotBlank() } ?: return null
@@ -43,6 +53,8 @@ class LookUpVersionCode : ActivityResultContract<LookUpVersionCode.Request, Look
                 packageName = packageName,
                 appName = intent.getStringExtra(EXTRA_APP_NAME) ?: packageName,
                 versionName = intent.getStringExtra(EXTRA_VERSION_NAME)?.takeIf { it.isNotBlank() },
+                webSearchUrl = intent.getStringExtra(EXTRA_WEB_SEARCH_URL)
+                    ?.takeIf { it.startsWith("https://") || it.startsWith("http://") },
             )
         }
 

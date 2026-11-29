@@ -31,6 +31,7 @@ sealed interface VersionPlan {
     companion object {
         /**
          * @param versionCodes Codes the patches declare for [versionName].
+         * @param deviceVersionCode The declared code for this device's ABI, when Morphe names it.
          * @param knownCodes Codes ApkSrot has seen, by version name.
          */
         fun decide(
@@ -40,13 +41,18 @@ sealed interface VersionPlan {
             latestVersionName: String,
             latestVersionCode: Long,
             knownCodes: Map<String, List<Long>> = emptyMap(),
+            deviceVersionCode: Long? = null,
         ): VersionPlan {
             val latestIsCompatible = latestVersionName in compatibleVersionNames
+            val declared = listOfNotNull(deviceVersionCode) + versionCodes
             return when {
-                // Declared codes are authoritative; Play's latest goes first when it is one of them.
-                versionCodes.isNotEmpty() -> Exact(
-                    versionCodes.distinct().sortedWith(
-                        compareByDescending<Long> { it == latestVersionCode }.thenByDescending { it }
+                // Declared codes are authoritative. The build for this device's ABI goes first,
+                // then Play's latest when it is one of them, then the newest.
+                declared.isNotEmpty() -> Exact(
+                    declared.distinct().sortedWith(
+                        compareByDescending<Long> { it == deviceVersionCode }
+                            .thenByDescending { it == latestVersionCode }
+                            .thenByDescending { it }
                     ),
                     versionName,
                 )

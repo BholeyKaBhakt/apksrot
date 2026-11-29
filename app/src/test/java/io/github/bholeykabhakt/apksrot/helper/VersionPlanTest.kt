@@ -11,7 +11,21 @@ class VersionPlanTest {
         latestName: String = "1.54.0",
         latestCode: Long = 100,
         known: Map<String, List<Long>> = emptyMap(),
-    ) = VersionPlan.decide(versionName, versionCodes, compatible, latestName, latestCode, known)
+        deviceCode: Long? = null,
+    ) = VersionPlan.decide(versionName, versionCodes, compatible, latestName, latestCode, known, deviceCode)
+
+    @Test
+    fun `the code for this device's ABI goes first, even before Play's latest`() {
+        assertEquals(
+            VersionPlan.Exact(listOf(102L, 100L, 103L, 101L), "1.54.0"),
+            decide(versionCodes = listOf(101, 100, 103, 102), deviceCode = 102),
+        )
+    }
+
+    @Test
+    fun `a device code alone is tried`() {
+        assertEquals(VersionPlan.Exact(listOf(99L), "1.54.0"), decide(latestName = "1.55.0", deviceCode = 99))
+    }
 
     @Test
     fun `declared codes are tried, newest first`() {

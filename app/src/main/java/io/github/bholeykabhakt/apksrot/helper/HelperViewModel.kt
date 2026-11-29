@@ -1,15 +1,19 @@
 package io.github.bholeykabhakt.apksrot.helper
 
 import android.app.Application
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aurora.gplayapi.PlayException
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.container
+import io.github.bholeykabhakt.apksrot.download.ApkFetcher
 import io.github.bholeykabhakt.apksrot.download.FetchRequest
 import io.github.bholeykabhakt.apksrot.download.FetchStep
 import io.github.bholeykabhakt.apksrot.download.FetchedApk
+import io.github.bholeykabhakt.apksrot.play.FormFactor
 import io.github.bholeykabhakt.apksrot.play.PlayApp
+import io.github.bholeykabhakt.apksrot.play.PlayRepository
 import io.github.bholeykabhakt.apksrot.play.UserFacingException
 import io.github.bholeykabhakt.apksrot.play.userMessage
 import kotlinx.coroutines.CancellationException
@@ -44,8 +48,15 @@ class HelperViewModel(
 ) : AndroidViewModel(application) {
 
     private val container = application.container
-    private val play = container.play
-    private val fetcher = container.fetcher
+    private val play: PlayRepository
+    private val fetcher: ApkFetcher
+
+    init {
+        container.playFor(request.formFactor).let { (p, f) ->
+            play = p
+            fetcher = f
+        }
+    }
 
     private val _state = MutableStateFlow<HelperState>(HelperState.Loading)
     val state: StateFlow<HelperState> = _state.asStateFlow()
@@ -64,6 +75,30 @@ class HelperViewModel(
     /** Reads Play's current version and fetches right away when it is the one Morphe wants. */
     fun start() = launch {
         _state.value = HelperState.Loading
+        if (!request.formFactor.fetchable) {
+            // No profile of that kind of device to reach Play as; Morphe's web link may still help
+            _state.value = HelperState.Failed(
+                getApplication<Application>().getString(
+                    R.string.error_form_factor,
+                    getApplication<Application>().getString(
+                        if (request.formFactor == FormFactor.WEARABLE) R.string.form_factor_wearable else R.string.form_factor_automotive
+                    ),
+                ),
+                null,
+                canRetry = false,
+            )
+            return@launch
+        }
+        val minSdk = request.minSdk
+        if (minSdk != null && Build.VERSION.SDK_INT < minSdk) {
+            // Morphe would refuse the file after the download anyway
+            _state.value = HelperState.Failed(
+                getApplication<Application>().getString(R.string.error_min_sdk, minSdk, Build.VERSION.SDK_INT),
+                null,
+                canRetry = false,
+            )
+            return@launch
+        }
         fetcher.pruneOutputs()
         val latest = play.details(request.packageName).also { app = it }
         if (!latest.isFree) {
@@ -79,6 +114,7 @@ class HelperViewModel(
             latestVersionName = latest.versionName,
             latestVersionCode = latest.versionCode,
             knownCodes = known,
+            deviceVersionCode = request.deviceVersionCode,
         )
         when (plan) {
             is VersionPlan.Exact -> fetchFirstAvailable(latest, plan.versionCodes, plan.versionName)
@@ -108,8 +144,12 @@ class HelperViewModel(
         job?.cancel()
     }
 
-    /** Codes seen for this app by version name, including the installed copy's. */
+    /**
+     * Codes seen for this app by version name, including the installed copy's. Those are phone
+     * builds, so a request for a TV, watch or car build goes without them.
+     */
     private suspend fun knownCodes(): Map<String, List<Long>> {
+        if (request.formFactor != FormFactor.MOBILE) return emptyMap()
         container.installedApps.get(request.packageName)?.let {
             container.versionCodes.record(it.packageName, it.versionName, it.versionCode)
         }

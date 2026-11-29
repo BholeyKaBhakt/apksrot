@@ -1,6 +1,7 @@
 package io.github.bholeykabhakt.apksrot.play
 
 import android.content.Context
+import android.os.Build
 import android.telephony.TelephonyManager
 import com.aurora.gplayapi.PlayClient
 import com.aurora.gplayapi.PlayException
@@ -23,15 +24,26 @@ import okhttp3.OkHttpClient
  * Details and downloads go through Play's anonymous API under this device's own profile, so
  * Play serves the splits that fit this phone. Search uses the public Play website, which the
  * anonymous API does not offer.
+ *
+ * For a TV ([formFactor]), Play is reached as gplayapi's bundled Android TV profile with this
+ * device's ABIs, so it hands out the TV build in splits this device's ABIs pick. Each form
+ * factor checks in on its own and keeps its own session.
+ *
+ * @param versionCodes Where current versions seen are noted, or null to note nothing: codes of a
+ *   TV or watch build must not be offered for the phone build of the same package.
  */
 class PlayRepository(
     private val context: Context,
     httpClient: OkHttpClient,
-    private val versionCodes: VersionCodes,
+    private val versionCodes: VersionCodes?,
+    val formFactor: FormFactor = FormFactor.MOBILE,
 ) {
     private val engine = OkHttpEngine(httpClient)
     private val sessions = StoredPlaySessions(
-        file = File(context.noBackupFilesDir, "play-session.json"),
+        file = File(
+            context.noBackupFilesDir,
+            if (formFactor == FormFactor.MOBILE) "play-session.json" else "play-session-${formFactor.name.lowercase()}.json",
+        ),
         engine = engine,
         device = ::deviceProfile,
     )
@@ -56,12 +68,24 @@ class PlayRepository(
     private var profile: DeviceProfile? = null
 
     /**
-     * This device as Play sees it. Reading it probes the GPU, so it is read once and kept;
-     * call it off the main thread.
+     * The device Play is told about: this one, or for another form factor the bundled profile of
+     * that kind of device with this device's ABIs. Reading this device probes the GPU, so it is
+     * read once and kept; call it off the main thread.
+     *
+     * A phone's own profile with a TV's features added is not enough: Play still refuses TV-only
+     * apps to it (tested with YouTube for Android TV), so a real TV profile is used.
      */
     fun deviceProfile(): DeviceProfile = profile ?: synchronized(this) {
-        profile ?: DeviceRegistry.parse(DEVICE_ID, NativeDeviceProperties.read(context))
-            .also { profile = it }
+        profile ?: run {
+            val bundled = formFactor.profileId
+            if (formFactor == FormFactor.MOBILE || bundled == null) {
+                DeviceRegistry.parse(DEVICE_ID, NativeDeviceProperties.read(context))
+            } else {
+                val properties = checkNotNull(DeviceRegistry.byId(bundled)) { "no bundled profile $bundled" }.toProperties()
+                properties.setProperty(PLATFORMS, Build.SUPPORTED_ABIS.joinToString(","))
+                DeviceRegistry.parse("$DEVICE_ID-${formFactor.name.lowercase()}", properties)
+            }
+        }.also { profile = it }
     }
 
     suspend fun details(packageName: String): PlayApp = withSession {
@@ -78,7 +102,7 @@ class PlayRepository(
 
     /** Play keeps no version history, so every current version seen is noted for later. */
     private suspend fun remember(apps: List<PlayApp>) {
-        versionCodes.recordAll(apps.map { Triple(it.packageName, it.versionName, it.versionCode) })
+        versionCodes?.recordAll(apps.map { Triple(it.packageName, it.versionName, it.versionCode) })
     }
 
     /**
@@ -132,5 +156,6 @@ class PlayRepository(
 
     private companion object {
         const val DEVICE_ID = "native"
+        const val PLATFORMS = "Platforms"
     }
 }

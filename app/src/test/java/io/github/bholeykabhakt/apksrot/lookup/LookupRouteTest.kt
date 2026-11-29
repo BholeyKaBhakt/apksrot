@@ -38,8 +38,8 @@ class LookupRouteTest {
     }
 
     @Test
-    fun `a version APKMirror lacks moves on to APKCube's old versions, then Morphe`() {
-        val route = LookupRoute(pkg, "1.49.1")
+    fun `a version APKMirror lacks moves on to APKCube's old versions, then Morphe's link`() {
+        val route = LookupRoute(pkg, "1.49.1", hasMorpheLink = true)
         route.start()
         val guessed = (route.next(search, fixture("apkmirror-search.html"), page()) as RouteStep.Open).url
 
@@ -100,7 +100,7 @@ class LookupRouteTest {
 
     @Test
     fun `an app on neither site falls through to Morphe and stops on its page`() {
-        val route = LookupRoute(pkg, "1.0")
+        val route = LookupRoute(pkg, "1.0", hasMorpheLink = true)
         route.start()
 
         assertEquals(RouteStep.Open(cubeSearch), route.next(search, "<html></html>", page()))
@@ -108,6 +108,15 @@ class LookupRouteTest {
         val morphe = "https://google.com/search?q=com.llamalab.automate%201.0"
         assertEquals(RouteStep.Open(morphe), route.onMorphe(morphe))
         assertEquals(RouteStep.Stay(found = false), route.next(morphe, "", null))
+    }
+
+    @Test
+    fun `without a link from Morphe the lookup stops after the sites`() {
+        val route = LookupRoute(pkg, "1.0")
+        route.start()
+
+        assertEquals(RouteStep.Open(cubeSearch), route.next(search, "<html></html>", page()))
+        assertEquals(RouteStep.Stay(found = false), route.next("https://apkcube.com/search?q=$pkg", "", page()))
     }
 
     @Test

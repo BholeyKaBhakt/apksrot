@@ -17,6 +17,7 @@ object Notifications {
     const val CHANNEL_DOWNLOADS = "downloads"
     const val CHANNEL_RESULTS = "download_results"
     const val CHANNEL_UPDATES = "updates"
+    const val CHANNEL_APP_UPDATES = "app_updates"
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -35,6 +36,11 @@ object Notifications {
                 NotificationChannel(
                     CHANNEL_UPDATES,
                     context.getString(R.string.channel_updates),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+                NotificationChannel(
+                    CHANNEL_APP_UPDATES,
+                    context.getString(R.string.channel_app_updates),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )

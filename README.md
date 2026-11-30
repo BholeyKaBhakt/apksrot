@@ -3,15 +3,19 @@
 ApkSrot (*srot*, स्रोत: source) gets original APKs straight from Google Play, without an account.
 
 Built for people who patch apps: patched apps carry a different signature, so app stores hide
-their updates. ApkSrot tracks apps by package name and never installs anything.
+their updates. ApkSrot tracks apps by package name and never installs them; the only app it
+installs is a new version of itself.
 
 ## Features
 
 - **Morphe Manager helper**: hands Morphe (1.25+) the original APK it asks for, straight from Google Play.
 - **Version code lookup**: finds a version's code on APKMirror or APKCube when the patches don't name one.
-- **Update tracker**: installed version next to Google Play's, and a notification for each new one.
+- **Update tracker**: installed version next to Google Play's, a notification for each new one,
+  and a one-tap download of the new version.
 - **Downloads**: latest or any version code of free apps; split apps saved as one `.apks`.
 - **Browse**: search Google Play, open a package name, or see a publisher's other apps.
+- **Updates itself**: checks this repository's releases once a day (can be turned off in
+  settings), checks the APK against the SHA-256 GitHub publishes, and installs it over itself.
 
 ## With Morphe Manager
 

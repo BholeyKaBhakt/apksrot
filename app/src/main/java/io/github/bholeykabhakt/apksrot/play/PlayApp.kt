@@ -18,10 +18,14 @@ data class PlayApp(
     val shortDescription: String = "",
     val description: String = "",
     val downloads: String = "",
+    /** Play's install count bucket (100000000 for "100M+"); 0 when unknown. */
+    val installs: Long = 0,
     val rating: String = "",
     val isFree: Boolean = true,
     val price: String = "",
     val offerType: Int = 0,
+    val containsAds: Boolean = false,
+    val inAppPurchases: Boolean = false,
 )
 
 fun App.toPlayApp() = PlayApp(
@@ -37,8 +41,11 @@ fun App.toPlayApp() = PlayApp(
     shortDescription = shortDescription,
     description = description,
     downloads = downloadString,
+    installs = installs,
     rating = labeledRating,
     isFree = isFree,
     price = price,
     offerType = offerType,
+    containsAds = containsAds,
+    inAppPurchases = inAppPurchases.isNotBlank(),
 )

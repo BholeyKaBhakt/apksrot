@@ -14,13 +14,21 @@ class TrackedAppsTest {
         val tracked = listOf(TrackedApp("com.a", name = "Old", playVersionCode = 10, notifiedVersionCode = 10))
         val merged = mergePlayDetails(
             tracked,
-            listOf(PlayApp("com.a", "App A", versionName = "1.1", versionCode = 11, iconUrl = "icon")),
+            listOf(
+                PlayApp(
+                    "com.a", "App A", developer = "Dev", versionName = "1.1", versionCode = 11, iconUrl = "icon",
+                    size = 2048, updatedOn = "Nov 24, 2026",
+                ),
+            ),
             checked = setOf("com.a"),
             now = now,
         ).single()
 
         assertEquals("App A", merged.name)
+        assertEquals("Dev", merged.developer)
         assertEquals(11L, merged.playVersionCode)
+        assertEquals(2048L, merged.playSize)
+        assertEquals("Nov 24, 2026", merged.playUpdatedOn)
         assertEquals(10L, merged.notifiedVersionCode)
         assertEquals(now, merged.checkedAt)
         assertTrue(merged.onPlay)

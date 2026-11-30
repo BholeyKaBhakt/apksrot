@@ -3,6 +3,7 @@ package io.github.bholeykabhakt.apksrot.data
 import android.content.Context
 import android.net.Uri
 import androidx.core.net.toUri
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -35,7 +36,15 @@ class Settings(private val context: Context) {
         store.edit { prefs -> prefs[UPDATE_INTERVAL] = hours }
     }
 
+    /** Whether ApkSrot looks for new releases of itself on GitHub. */
+    val selfUpdateChecks: Flow<Boolean> = store.data.map { prefs -> prefs[SELF_UPDATE_CHECKS] ?: true }
+
+    suspend fun setSelfUpdateChecks(enabled: Boolean) {
+        store.edit { prefs -> prefs[SELF_UPDATE_CHECKS] = enabled }
+    }
+
     private companion object {
+        val SELF_UPDATE_CHECKS = booleanPreferencesKey("self_update_checks")
         val DOWNLOAD_FOLDER = stringPreferencesKey("download_folder")
         val UPDATE_INTERVAL = intPreferencesKey("update_interval_hours")
     }

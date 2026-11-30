@@ -12,6 +12,7 @@ import io.github.bholeykabhakt.apksrot.download.Downloads
 import io.github.bholeykabhakt.apksrot.lookup.MorpheLinks
 import io.github.bholeykabhakt.apksrot.play.FormFactor
 import io.github.bholeykabhakt.apksrot.play.PlayRepository
+import io.github.bholeykabhakt.apksrot.selfupdate.SelfUpdater
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 
@@ -58,4 +59,6 @@ class AppContainer(context: Context) {
     val settings = Settings(context)
 
     val trackedApps = TrackedApps(context)
+
+    val selfUpdater = SelfUpdater(context, httpClient, settings)
 }

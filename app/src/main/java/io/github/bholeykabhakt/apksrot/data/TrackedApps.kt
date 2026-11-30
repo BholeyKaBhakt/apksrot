@@ -19,8 +19,12 @@ data class TrackedApp(
     val packageName: String,
     val name: String = packageName,
     val iconUrl: String = "",
+    val developer: String = "",
     val playVersionName: String = "",
     val playVersionCode: Long = 0,
+    /** The Play version's download size in bytes, and Play's date for it ("Nov 24, 2026"). */
+    val playSize: Long = 0,
+    val playUpdatedOn: String = "",
     /** When Play was last asked about this app; 0 until the first check. */
     val checkedAt: Long = 0,
     /** False once a check found the app isn't on Google Play (or not for this device). */
@@ -53,8 +57,11 @@ fun mergePlayDetails(
             app != null -> tracked.copy(
                 name = app.name,
                 iconUrl = app.iconUrl.ifBlank { tracked.iconUrl },
+                developer = app.developer.ifBlank { tracked.developer },
                 playVersionName = app.versionName,
                 playVersionCode = app.versionCode,
+                playSize = app.size,
+                playUpdatedOn = app.updatedOn,
                 checkedAt = now,
                 onPlay = true,
                 notifiedVersionCode = tracked.notifiedVersionCode.takeIf { it > 0 } ?: app.versionCode,

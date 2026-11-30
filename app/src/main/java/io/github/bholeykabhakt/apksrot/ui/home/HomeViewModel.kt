@@ -6,7 +6,11 @@ import androidx.lifecycle.viewModelScope
 import io.github.bholeykabhakt.apksrot.container
 import io.github.bholeykabhakt.apksrot.data.InstalledApp
 import io.github.bholeykabhakt.apksrot.data.TrackedApp
+import io.github.bholeykabhakt.apksrot.download.DownloadState
 import io.github.bholeykabhakt.apksrot.play.userMessage
+import io.github.bholeykabhakt.apksrot.selfupdate.AppRelease
+import io.github.bholeykabhakt.apksrot.selfupdate.InstallState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,11 +61,41 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
+    /** A newer ApkSrot release the user hasn't put off, and how its update is going. */
+    val appUpdate: StateFlow<AppRelease?> = container.selfUpdater.undismissed
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val appInstall: StateFlow<InstallState> = container.selfUpdater.install
+
+    /** The newer release even when put off, for the notification's "what's new". */
+    val appRelease: StateFlow<AppRelease?> = container.selfUpdater.available
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun updateApp(release: AppRelease) = container.selfUpdater.update(release)
+
+    fun download(packageName: String): Flow<DownloadState> = container.downloads.observe(packageName)
+
+    /** Downloads Play's current version of a tracked app, as the details screen would. */
+    fun downloadLatest(packageName: String) {
+        viewModelScope.launch {
+            try {
+                val app = container.play.details(packageName)
+                container.downloads.start(app, app.versionCode, app.versionName)
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _messages.send(exception.userMessage(getApplication()))
+            }
+        }
+    }
+
+    fun dismissAppUpdate(release: AppRelease) = container.selfUpdater.dismiss(release)
+
     /**
      * Re-reads installed versions whenever the screen comes back, and asks Play again when
      * the last check is old or an app was just added.
      */
     fun onResume() {
+        viewModelScope.launch { container.selfUpdater.checkIfStale() }
         viewModelScope.launch {
             readInstalled()
             val now = System.currentTimeMillis()

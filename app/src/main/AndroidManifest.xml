@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Installs ApkSrot's own updates from its GitHub releases; never other apps. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Lists installed apps to pick from and compares their versions with Google Play. -->
     <uses-permission
         android:name="android.permission.QUERY_ALL_PACKAGES"
@@ -64,6 +67,20 @@
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
             tools:node="merge" />
+
+        <!-- Android's answer to an update of ApkSrot itself. -->
+        <receiver
+            android:name=".selfupdate.SelfUpdateReceiver"
+            android:exported="false" />
+
+        <!-- Tells the user ApkSrot's own update went through, since Android closes the app for it. -->
+        <receiver
+            android:name=".selfupdate.SelfUpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -3,6 +3,7 @@ package io.github.bholeykabhakt.apksrot
 import android.app.Application
 import android.content.Context
 import io.github.bholeykabhakt.apksrot.notify.Notifications
+import io.github.bholeykabhakt.apksrot.selfupdate.SelfUpdateWorker
 import io.github.bholeykabhakt.apksrot.updates.UpdateChecks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,7 @@ class ApkSrotApp : Application() {
         // Keeps an existing schedule; only a changed interval in settings restarts it.
         appScope.launch {
             UpdateChecks.schedule(this@ApkSrotApp, container.settings.updateIntervalHours.first(), replace = false)
+            SelfUpdateWorker.schedule(this@ApkSrotApp, container.settings.selfUpdateChecks.first())
         }
     }
 }

@@ -38,14 +38,26 @@ class MainActivity : ComponentActivity() {
     /** A package to open, from a new-version notification. */
     private val openPackage = MutableStateFlow<String?>(null)
 
+    /** Set by the new-release notification: show ApkSrot's update on the home screen. */
+    private val openAppUpdate = MutableStateFlow(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) openPackage.value = intent.getStringExtra(EXTRA_PACKAGE)
+        if (savedInstanceState == null) {
+            openPackage.value = intent.getStringExtra(EXTRA_PACKAGE)
+            openAppUpdate.value = intent.getBooleanExtra(EXTRA_APP_UPDATE, false)
+        }
         setContent {
             ApkSrotTheme {
                 val pending by openPackage.collectAsStateWithLifecycle()
-                ApkSrotNavHost(pending) { openPackage.value = null }
+                val appUpdate by openAppUpdate.collectAsStateWithLifecycle()
+                ApkSrotNavHost(
+                    openPackage = pending,
+                    onOpened = { openPackage.value = null },
+                    openAppUpdate = appUpdate,
+                    onAppUpdateShown = { openAppUpdate.value = false },
+                )
             }
         }
     }
@@ -53,16 +65,27 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         intent.getStringExtra(EXTRA_PACKAGE)?.let { openPackage.value = it }
+        if (intent.getBooleanExtra(EXTRA_APP_UPDATE, false)) openAppUpdate.value = true
     }
 
     companion object {
         const val EXTRA_PACKAGE = "io.github.bholeykabhakt.apksrot.extra.PACKAGE"
+        const val EXTRA_APP_UPDATE = "io.github.bholeykabhakt.apksrot.extra.APP_UPDATE"
     }
 }
 
 @Composable
-private fun ApkSrotNavHost(openPackage: String?, onOpened: () -> Unit) {
+private fun ApkSrotNavHost(
+    openPackage: String?,
+    onOpened: () -> Unit,
+    openAppUpdate: Boolean,
+    onAppUpdateShown: () -> Unit,
+) {
     val navController = rememberNavController()
+    LaunchedEffect(openAppUpdate) {
+        // The update shows on the home screen, under whatever was open.
+        if (openAppUpdate) navController.popBackStack(HomeRoute, inclusive = false)
+    }
     LaunchedEffect(openPackage) {
         if (openPackage != null) {
             // Single-top would keep another app's details on screen, since the route type matches
@@ -80,6 +103,8 @@ private fun ApkSrotNavHost(openPackage: String?, onOpened: () -> Unit) {
                 onChooseApps = { navController.navigate(ChooseAppsRoute) },
                 onSettings = { navController.navigate(SettingsRoute) },
                 onOpenApp = { navController.navigate(DetailsRoute(it)) },
+                showAppUpdate = openAppUpdate,
+                onAppUpdateShown = onAppUpdateShown,
             )
         }
         composable<SearchRoute> {

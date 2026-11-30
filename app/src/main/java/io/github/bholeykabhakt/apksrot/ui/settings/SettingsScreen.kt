@@ -20,6 +20,8 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Update
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -30,6 +32,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,15 +55,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.bholeykabhakt.apksrot.BuildConfig
 import io.github.bholeykabhakt.apksrot.R
 import io.github.bholeykabhakt.apksrot.download.DownloadSaver
+import io.github.bholeykabhakt.apksrot.ui.components.AppUpdateCard
+import io.github.bholeykabhakt.apksrot.ui.components.ReleaseNotesDialog
 import io.github.bholeykabhakt.apksrot.ui.components.SectionHeader
+import io.github.bholeykabhakt.apksrot.ui.components.rememberSelfUpdateAction
 import io.github.bholeykabhakt.apksrot.updates.UpdateChecks
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val appRelease by viewModel.appRelease.collectAsStateWithLifecycle()
+    val appInstall by viewModel.appInstall.collectAsStateWithLifecycle()
+    val selfUpdateCheck by viewModel.selfUpdateCheck.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var pickInterval by rememberSaveable { mutableStateOf(false) }
+    var notesOpen by rememberSaveable { mutableStateOf(false) }
+    val updateApp = rememberSelfUpdateAction(viewModel::updateApp)
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         uri?.let(viewModel::setFolder)
     }
@@ -123,6 +134,18 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
             }
 
             item { SectionHeader(stringResource(R.string.settings_about), Modifier.padding(start = 4.dp)) }
+            appRelease?.let { release ->
+                item {
+                    Column(Modifier.padding(bottom = 10.dp)) {
+                        AppUpdateCard(
+                            release = release,
+                            install = appInstall,
+                            onUpdate = { updateApp(release) },
+                            onWhatsNew = { notesOpen = true },
+                        )
+                    }
+                }
+            }
             item {
                 SettingsGroup {
                     SettingRow(
@@ -131,9 +154,34 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                         summary = stringResource(R.string.settings_about_body),
                         onClick = null,
                     )
+                    if (viewModel.selfUpdateSupported) {
+                        SettingRow(
+                            icon = Icons.Rounded.SystemUpdate,
+                            title = stringResource(R.string.settings_self_update),
+                            summary = stringResource(R.string.settings_self_update_body),
+                            onClick = { viewModel.setSelfUpdateChecks(!state.selfUpdateChecks) },
+                            trailing = { Switch(checked = state.selfUpdateChecks, onCheckedChange = null) },
+                        )
+                        SettingRow(
+                            icon = Icons.Rounded.Update,
+                            title = stringResource(R.string.settings_self_update_check),
+                            summary = when (selfUpdateCheck) {
+                                SelfUpdateCheck.CHECKING -> stringResource(R.string.settings_self_update_checking)
+                                SelfUpdateCheck.LATEST -> if (appRelease == null) stringResource(R.string.settings_self_update_latest) else null
+                                SelfUpdateCheck.OFFLINE -> stringResource(R.string.settings_self_update_offline)
+                                null -> null
+                            },
+                            onClick = viewModel::checkForAppUpdate,
+                        )
+                    }
                 }
             }
         }
+    }
+
+    val release = appRelease
+    if (notesOpen && release != null) {
+        ReleaseNotesDialog(release, onUpdate = { updateApp(release) }, onDismiss = { notesOpen = false })
     }
 
     if (pickInterval) {
@@ -195,10 +243,12 @@ private fun SettingRow(
     title: String,
     summary: String?,
     onClick: (() -> Unit)?,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     ListItem(
         supportingContent = summary?.let { { Text(it) } },
         leadingContent = { Icon(icon, contentDescription = null) },
+        trailingContent = trailing,
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
     ) { Text(title) }

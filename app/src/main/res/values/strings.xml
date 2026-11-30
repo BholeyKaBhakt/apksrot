@@ -65,10 +65,14 @@
     <!-- Home -->
     <string name="home_search">Search</string>
     <string name="home_choose_apps">Choose apps</string>
-    <string name="home_play_version">Google Play %1$s</string>
-    <string name="home_installed_version">installed %1$s</string>
+    <string name="home_version_change">%1$s → %2$s</string>
     <string name="home_not_checked">Not checked yet</string>
-    <string name="home_chip_update">Update available</string>
+    <plurals name="home_section_updates">
+        <item quantity="one">%1$d update</item>
+        <item quantity="other">%1$d updates</item>
+    </plurals>
+    <string name="home_section_tracked">Tracked apps</string>
+    <string name="home_saved">Saved</string>
     <string name="home_chip_not_on_play">Not on Google Play</string>
     <string name="home_checked">Checked %1$s</string>
     <string name="home_checked_just_now">Checked just now</string>
@@ -108,6 +112,30 @@
     <string name="settings_about">About</string>
     <string name="settings_version">%1$s %2$s</string>
     <string name="settings_about_body">Downloads from Google Play without an account. Free software under the GPL 3.0 or later, built on Aurora OSS\'s gplayapi.</string>
+    <string name="settings_self_update">Check for ApkSrot updates</string>
+    <string name="settings_self_update_body">Looks for a new release on GitHub once a day</string>
+    <string name="settings_self_update_check">Check for updates</string>
+    <string name="settings_self_update_checking">Checking GitHub…</string>
+    <string name="settings_self_update_latest">You have the latest version</string>
+    <string name="settings_self_update_offline">Couldn\'t reach GitHub. Try again later.</string>
+
+    <!-- ApkSrot's own updates -->
+    <string name="self_update_available">%1$s %2$s is available</string>
+    <string name="self_update_notification_text">Tap to see what\'s new and update.</string>
+    <string name="self_update_current">You have %1$s.</string>
+    <string name="self_update_downloading">Downloading… %1$d%%</string>
+    <string name="self_update_installing">Installing…</string>
+    <string name="self_update_whats_new">What\'s new</string>
+    <string name="self_update_action">Update</string>
+    <string name="self_update_later">Not now</string>
+    <string name="self_update_failed_download">Couldn\'t download the update. Check your connection and try again.</string>
+    <string name="self_update_failed_checksum">The download doesn\'t match the checksum GitHub published, so it wasn\'t installed.</string>
+    <string name="self_update_failed_signature">This update is signed with a different key than your ApkSrot, so Android can\'t install it over it.</string>
+    <string name="self_update_failed_storage">There isn\'t enough storage to install the update.</string>
+    <string name="self_update_failed_install">Android didn\'t install the update.</string>
+    <string name="channel_app_updates">ApkSrot updates</string>
+    <string name="self_update_done">%1$s updated to %2$s</string>
+    <string name="self_update_done_text">Tap to open it.</string>
 
     <!-- Search -->
     <string name="search_hint">Apps or a package name</string>
@@ -123,8 +151,14 @@
     <string name="details_not_installed">Not installed</string>
     <string name="details_whats_new">What\'s new</string>
     <string name="details_about">About this app</string>
-    <string name="details_rating">★ %1$s</string>
+    <string name="details_rating">Rated %1$s stars</string>
     <string name="details_downloads">%1$s downloads</string>
+    <string name="details_size">Size %1$s</string>
+    <string name="details_updated">Updated %1$s</string>
+    <string name="details_paid">Paid app, %1$s</string>
+    <string name="details_ads">Ads</string>
+    <string name="details_contains_ads">Contains ads</string>
+    <string name="details_in_app_purchases">In-app purchases</string>
     <string name="details_track">Track</string>
     <string name="details_untrack">Stop tracking</string>
 
